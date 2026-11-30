@@ -4,9 +4,9 @@ export const dynamic = "force-dynamic";
 
 /**
  * Universal-link hedefi.
- * iOS’ta e-Devlet Safari’de açıldığı için Universal Link çoğu zaman
- * uygulamayı açmaz (aynı tarayıcı oturumu). Bu sayfa custom scheme
- * `otopazari://` ile uygulamaya döner — Safari “Aç?” derse onay yeterli.
+ * iOS Safari: custom scheme ile uygulamaya dön.
+ * Uygulama içi WebView (OtoPazariWebView): intent:// ATMA — Android
+ * “Web sayfası mevcut değil” gösterir; Flutter zaten /app/eids’i yakalar.
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -36,8 +36,10 @@ export async function GET(req: Request) {
   const sep = deepScheme.includes("?") ? "&" : "?";
   const deepHref = `${deepScheme}${sep}${qs}`;
 
-  // Android App Link / intent fallback
   const intentHref = `intent://eids/result?${qs}#Intent;scheme=otopazari;package=com.partridge.otomobile;end`;
+
+  const ua = (req.headers.get("user-agent") || "").toLowerCase();
+  const inAppWebView = ua.includes("otopazariwebview");
 
   const alreadyLinked =
     durum === "eids_already_linked" || apiHata === "eids_already_linked";
@@ -47,30 +49,19 @@ export async function GET(req: Request) {
       ? "e-Devlet başka hesapta"
       : "Doğrulama sonucu";
   const message = ok
-    ? "E-Devlet doğrulaması alındı. Uygulamaya dönülüyor…"
+    ? inAppWebView
+      ? "E-Devlet doğrulaması alındı. Uygulamaya aktarılıyor…"
+      : "E-Devlet doğrulaması alındı. Uygulamaya dönülüyor…"
     : alreadyLinked
       ? "Bu e-Devlet başka bir Oto Pazarı hesabına tanımlı. Uygulamayı açıp bu hesaba taşıyabilir veya eski hesaba girebilirsin."
       : "Doğrulama tamamlanamadı veya iptal edildi. Uygulamadan tekrar deneyebilirsiniz.";
 
   const iconSrc = "/branding/edevlet_icon.png";
 
-  const html = `<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="robots" content="noindex,nofollow"/>
-  <title>${title}</title>
-  <style>
-    body{font-family:system-ui,sans-serif;max-width:28rem;margin:3rem auto;padding:0 1rem;color:#18181b;line-height:1.45}
-    .brand{display:flex;align-items:center;gap:.65rem;margin-bottom:.75rem}
-    .brand img{width:36px;height:36px;object-fit:contain}
-    h1{font-size:1.25rem;margin:0 0 .75rem}
-    a.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;margin-top:1.25rem;background:#c62828;color:#fff;font-weight:800;text-decoration:none;padding:.85rem 1.15rem;border-radius:.65rem;box-shadow:0 2px 8px rgba(198,40,40,.35)}
-    a.btn img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:4px;padding:2px}
-    a.secondary{display:inline-block;margin-top:.75rem;color:#52525b;font-size:.9rem}
-  </style>
-  <script>
+  // WebView: otomatik intent/custom-scheme YOK (ERR_UNKNOWN_URL_SCHEME).
+  const bootScript = inAppWebView
+    ? ""
+    : `<script>
 (function(){
   var ua = navigator.userAgent || "";
   var isAndroid = /Android/i.test(ua);
@@ -109,7 +100,25 @@ export async function GET(req: Request) {
     }
   }, true);
 })();
-  </script>
+</script>`;
+
+  const html = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex,nofollow"/>
+  <title>${title}</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:28rem;margin:3rem auto;padding:0 1rem;color:#18181b;line-height:1.45}
+    .brand{display:flex;align-items:center;gap:.65rem;margin-bottom:.75rem}
+    .brand img{width:36px;height:36px;object-fit:contain}
+    h1{font-size:1.25rem;margin:0 0 .75rem}
+    a.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;margin-top:1.25rem;background:#c62828;color:#fff;font-weight:800;text-decoration:none;padding:.85rem 1.15rem;border-radius:.65rem;box-shadow:0 2px 8px rgba(198,40,40,.35)}
+    a.btn img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:4px;padding:2px}
+    a.secondary{display:inline-block;margin-top:.75rem;color:#52525b;font-size:.9rem}
+  </style>
+  ${bootScript}
 </head>
 <body>
   <div class="brand">
@@ -118,14 +127,18 @@ export async function GET(req: Request) {
   </div>
   <h1>${title}</h1>
   <p>${message}</p>
-  <p>Safari “Oto Pazarı’nda açılsın mı?” derse <strong>Aç</strong>’a bas. Açılmazsa aşağıdaki kırmızı butona bas.</p>
+  ${
+    inAppWebView
+      ? `<p>Bu ekran kendiliğinden kapanacak. Kapanmazsa sol üstten geri dön.</p>`
+      : `<p>Safari “Oto Pazarı’nda açılsın mı?” derse <strong>Aç</strong>’a bas. Açılmazsa aşağıdaki kırmızı butona bas.</p>
   <p>
     <a class="btn" id="openApp" href="${deepHref.replace(/"/g, "&quot;")}">
       <img src="${iconSrc}" alt="" width="22" height="22"/>
       e-Devlet · Uygulamaya dön
     </a>
   </p>
-  <p><a class="secondary" href="/">Web ana sayfa</a></p>
+  <p><a class="secondary" href="/">Web ana sayfa</a></p>`
+  }
 </body>
 </html>`;
 
