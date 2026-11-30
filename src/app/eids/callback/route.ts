@@ -48,15 +48,19 @@ function htmlBridgePage(opts: {
   <title>${opts.title}</title>
   <style>
     body{font-family:system-ui,sans-serif;max-width:28rem;margin:3rem auto;padding:0 1rem;color:#18181b;line-height:1.45}
-    a.btn{display:inline-flex;margin-top:1.25rem;background:#ffcc00;color:#18181b;font-weight:700;text-decoration:none;padding:.75rem 1rem;border-radius:.6rem}
+    .brand{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem}
+    .brand img{width:32px;height:32px;object-fit:contain}
+    a.btn{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.25rem;background:#c62828;color:#fff;font-weight:800;text-decoration:none;padding:.85rem 1.1rem;border-radius:.65rem}
+    a.btn img{width:20px;height:20px;object-fit:contain;background:#fff;border-radius:4px;padding:2px}
     a.secondary{display:inline-block;margin-top:.75rem;color:#065f46;font-size:.9rem}
   </style>
   ${auto}
 </head>
 <body>
+  <div class="brand"><img src="/branding/edevlet_icon.png" alt="e-Devlet"/><strong>e-Devlet</strong></div>
   <h1>${opts.title}</h1>
   <p>${opts.message}</p>
-  <p><a class="btn" href="${opts.deepHref}">Uygulamaya dön</a></p>
+  <p><a class="btn" href="${opts.deepHref}"><img src="/branding/edevlet_icon.png" alt=""/>e-Devlet · Uygulamaya dön</a></p>
   <p><a class="secondary" href="/">Web ana sayfa</a></p>
 </body>
 </html>`;
@@ -99,7 +103,10 @@ function htmlStateRecoveryPage(opts: {
   <title>Doğrulama tamamlanıyor</title>
   <style>
     body{font-family:system-ui,sans-serif;max-width:28rem;margin:3rem auto;padding:0 1rem;color:#18181b;line-height:1.45}
-    a.btn{display:inline-flex;margin-top:1.25rem;background:#ffcc00;color:#18181b;font-weight:700;text-decoration:none;padding:.75rem 1rem;border-radius:.6rem}
+    .brand{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem}
+    .brand img{width:32px;height:32px;object-fit:contain}
+    a.btn{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.25rem;background:#c62828;color:#fff;font-weight:800;text-decoration:none;padding:.85rem 1.1rem;border-radius:.65rem}
+    a.btn img{width:20px;height:20px;object-fit:contain;background:#fff;border-radius:4px;padding:2px}
   </style>
   <script>
 (function(){
@@ -129,9 +136,10 @@ function htmlStateRecoveryPage(opts: {
   </script>
 </head>
 <body>
+  <div class="brand"><img src="/branding/edevlet_icon.png" alt="e-Devlet"/><strong>e-Devlet</strong></div>
   <h1>Doğrulama tamamlanıyor</h1>
   <p>e-Devlet sonucu uygulamaya aktarılıyor. Bu sayfayı kapatma.</p>
-  <p><a class="btn" href="/app/eids?ok=0&amp;state=none&amp;durum=session_not_found">Uygulamaya dön</a></p>
+  <p><a class="btn" href="/app/eids?ok=0&amp;state=none&amp;durum=session_not_found"><img src="/branding/edevlet_icon.png" alt=""/>e-Devlet · Uygulamaya dön</a></p>
 </body>
 </html>`;
   return new NextResponse(html, {

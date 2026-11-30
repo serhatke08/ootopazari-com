@@ -100,6 +100,23 @@ export type AracYetkiResult = {
   raw?: unknown;
 };
 
+/** Bakanlık/proxy asılı kalmasın — aksi halde 3 GSM formatı × 60sn = “timeout”. */
+const PROXY_TIMEOUT_MS = 18_000;
+
+function isMinistryTimeoutText(
+  ...parts: Array<string | null | undefined>
+): boolean {
+  const blob = parts.filter(Boolean).join(" ").toLocaleLowerCase("tr");
+  if (!blob) return false;
+  return (
+    /05_servisten timeout/i.test(blob) ||
+    /timeout alindi/i.test(blob) ||
+    /timeout alındı/i.test(blob) ||
+    /\btimeout\b/i.test(blob) ||
+    /aborted|aborterror|timed?\s*out/i.test(blob)
+  );
+}
+
 async function proxyPost(
   path: string,
   body: Record<string, unknown>
@@ -108,16 +125,31 @@ async function proxyPost(
   if (!secret) {
     throw new Error("eids_proxy_secret_missing");
   }
-  const res = await fetch(`${proxyBase()}${path}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      "x-eids-proxy-secret": secret,
-    },
-    body: JSON.stringify(body),
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${proxyBase()}${path}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "x-eids-proxy-secret": secret,
+      },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
+    });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "proxy_timeout";
+    return {
+      status: 504,
+      json: {
+        hataKodu: "05_Servisten timeout",
+        hataMesaji: isMinistryTimeoutText(msg)
+          ? "05_Servisten timeout"
+          : msg,
+      },
+    };
+  }
   let json: unknown = null;
   try {
     json = await res.json();
@@ -222,6 +254,14 @@ export async function callGetKullaniciKodu(params: {
     if (
       status === 429 ||
       isEidsMinistryRateLimit(hataMesaji, hataKodu, String(status))
+    ) {
+      return last;
+    }
+    // 05_ timeout / ağ timeout: diğer 05…/90… denemeleri aynı yetkiyi yakar,
+    // kullanıcıyı dakikalarca loading’de bırakır.
+    if (
+      status === 504 ||
+      isMinistryTimeoutText(hataMesaji, hataKodu, String(status))
     ) {
       return last;
     }

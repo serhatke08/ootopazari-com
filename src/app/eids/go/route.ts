@@ -47,6 +47,7 @@ export async function GET(req: Request) {
   ministry.searchParams.set("returnUrl", returnUrl);
   const ministryHref = ministry.toString();
   const payload = JSON.stringify({ state, ministryHref });
+  const iconSrc = "/branding/edevlet_icon.png";
 
   const html = `<!DOCTYPE html>
 <html lang="tr">
@@ -57,7 +58,11 @@ export async function GET(req: Request) {
   <title>e-Devlet doğrulama</title>
   <style>
     body{font-family:system-ui,sans-serif;max-width:28rem;margin:3rem auto;padding:0 1rem;color:#18181b;line-height:1.45}
-    a.btn{display:inline-flex;margin-top:1.25rem;background:#ffcc00;color:#18181b;font-weight:700;text-decoration:none;padding:.75rem 1rem;border-radius:.6rem}
+    .brand{display:flex;align-items:center;gap:.65rem;margin-bottom:1rem}
+    .brand img{width:40px;height:40px;object-fit:contain}
+    .brand h1{font-size:1.25rem;margin:0}
+    a.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;margin-top:1.25rem;background:#c62828;color:#fff;font-weight:800;text-decoration:none;padding:.85rem 1.15rem;border-radius:.65rem;box-shadow:0 2px 8px rgba(198,40,40,.35)}
+    a.btn img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:4px;padding:2px}
     p.muted{color:#52525b;font-size:.9rem}
   </style>
   <script>
@@ -78,10 +83,18 @@ export async function GET(req: Request) {
   </script>
 </head>
 <body>
-  <h1>e-Devlet’e gidiliyor</h1>
-  <p>Kimliğini doğrulamak için Ticaret Bakanlığı sayfası açılacak. Girişten sonra bu sekmeyi kapatma; uygulamaya kendiliğinden döneceksin.</p>
-  <p class="muted">Açılmazsa sarı butona bas.</p>
-  <p><a class="btn" href="${ministryHref.replace(/"/g, "&quot;")}">e-Devlet’i aç</a></p>
+  <div class="brand">
+    <img src="${iconSrc}" alt="e-Devlet" width="40" height="40"/>
+    <h1>e-Devlet</h1>
+  </div>
+  <p>Kimliğini doğrulamak için resmi e-Devlet / Ticaret Bakanlığı sayfası açılacak. Girişten sonra bu ekranı kapatma; uygulamaya kendiliğinden döneceksin.</p>
+  <p class="muted">Açılmazsa aşağıdaki kırmızı e-Devlet butonuna bas.</p>
+  <p>
+    <a class="btn" href="${ministryHref.replace(/"/g, "&quot;")}">
+      <img src="${iconSrc}" alt="" width="22" height="22"/>
+      e-Devlet’i aç
+    </a>
+  </p>
 </body>
 </html>`;
 

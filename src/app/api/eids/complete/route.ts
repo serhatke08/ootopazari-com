@@ -249,11 +249,15 @@ export async function POST(req: Request) {
 
   const ok = edevletOk && Boolean(kullaniciKodu);
   const err = ok ? null : kullaniciHata || "kullanici_failed";
+  const hataLower = (kullaniciHata ?? "").toLowerCase();
+  // Bakanlık 05_ timeout çoğu zaman e-Devlet’teki GSM ile uygulamadaki numara uyuşmazlığından.
   const gsmMissing =
     !ok &&
     (kullaniciHata === "gsm_missing" ||
       kullaniciHata === "phone_missing" ||
-      (kullaniciHata ?? "").toLowerCase().includes("telefon numarası uyuşmaz"));
+      hataLower.includes("telefon numarası uyuşmaz") ||
+      hataLower.includes("05_servisten timeout") ||
+      hataLower.includes("timeout"));
   if (!ok && kullaniciHata) {
     await admin
       .from("eids_verification_sessions")
@@ -267,7 +271,7 @@ export async function POST(req: Request) {
     error: err,
     needsGsm: gsmMissing,
     gsmHint: gsmMissing
-      ? "e-Devlet’te kayıtlı cep numaranı yaz (5xxxxxxxxx)."
+      ? "e-Devlet’te kayıtlı cep numaranı yaz (5xxxxxxxxx). Yanlış numara bakanlıkta timeout üretir."
       : null,
   });
 }
