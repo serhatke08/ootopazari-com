@@ -140,10 +140,10 @@ export default function RootLayout({
             <SiteFooter loggedIn={false} hasListings={false} />
           </SiteMainShell>
           <NavSkeletonGate />
-          <MobileBottomNavRoot />
           <Suspense fallback={null}>
             <AppDownloadPromoPopup />
           </Suspense>
+          <MobileBottomNavRoot />
           <DealerCircleOverlay />
           </div>
         </SiteSearchProvider>

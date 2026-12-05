@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useIsClient } from "@/hooks/use-is-client";
 import {
+  APP_DOWNLOAD_LABEL,
   appStoreUrl,
   detectMobileStore,
   playStoreUrl,
@@ -59,32 +60,82 @@ function markDismissed() {
   }
 }
 
+const MOBILE_BANNER_QUERY = "(max-width: 47.999rem)";
+
+function isAdsCrawler(ua: string): boolean {
+  return /Googlebot|AdsBot|Mediapartners-Google|Google-AdSense/i.test(ua);
+}
+
+function MobileInstallBanner({ href }: { href: string }) {
+  return (
+    <aside
+      className="flex shrink-0 items-center gap-2.5 border-t border-zinc-200 bg-white px-3 py-2 md:hidden"
+      aria-label="Oto Pazarı uygulamasını indir"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/menu/pazar.png?v=20260413"
+        alt=""
+        width={44}
+        height={44}
+        className="h-11 w-11 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-black/10"
+      />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-bold leading-tight text-zinc-950">
+          Oto Pazarı
+        </p>
+        <p className="mt-0.5 truncate text-[11px] leading-tight text-zinc-500">
+          {APP_DOWNLOAD_LABEL}
+        </p>
+      </div>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="shrink-0 rounded-full bg-[#01875f] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white"
+      >
+        İndir
+      </a>
+    </aside>
+  );
+}
+
 export function AppDownloadPromoPopup() {
   const mounted = useIsClient();
   const pathname = usePathname() || "";
   const searchParams = useSearchParams();
   const search = searchParams?.toString() ? `?${searchParams.toString()}` : "";
   const [open, setOpen] = useState(false);
+  const [narrow, setNarrow] = useState(false);
   const [store, setStore] = useState<MobileStoreKind>("other");
   const blockForEids = isEidsFlowPath(pathname, search);
 
   useEffect(() => {
-    if (!mounted || blockForEids) {
+    if (!mounted) return;
+    setStore(detectMobileStore(navigator.userAgent));
+  }, [mounted]);
+
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_BANNER_QUERY);
+    const apply = () => setNarrow(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted || blockForEids || narrow) {
       setOpen(false);
       return;
     }
-    if (
-      /Googlebot|AdsBot|Mediapartners-Google|Google-AdSense/i.test(
-        navigator.userAgent
-      )
-    ) {
-      return;
-    }
+    if (isAdsCrawler(navigator.userAgent)) return;
     if (wasRecentlyDismissed()) return;
-    setStore(detectMobileStore(navigator.userAgent));
-    const t = window.setTimeout(() => setOpen(true), SHOW_DELAY_MS);
+    const t = window.setTimeout(() => {
+      if (window.matchMedia(MOBILE_BANNER_QUERY).matches) return;
+      setOpen(true);
+    }, SHOW_DELAY_MS);
     return () => window.clearTimeout(t);
-  }, [mounted, blockForEids]);
+  }, [mounted, blockForEids, narrow]);
 
   const close = useCallback(() => {
     markDismissed();
@@ -105,9 +156,15 @@ export function AppDownloadPromoPopup() {
     };
   }, [open, close]);
 
-  if (!mounted || !open) return null;
+  if (!mounted || blockForEids || isAdsCrawler(navigator.userAgent)) return null;
 
   const href = storeUrlForKind(store);
+
+  if (narrow) {
+    return <MobileInstallBanner href={href} />;
+  }
+
+  if (!open) return null;
   const desktop = store === "other";
 
   return createPortal(
