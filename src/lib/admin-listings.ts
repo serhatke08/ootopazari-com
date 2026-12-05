@@ -19,6 +19,7 @@ const ADMIN_LISTING_SELECT = [
   "activation_status",
   "created_at",
   "created_client",
+  "created_via",
 ].join(", ");
 
 import type { AdminListingRow } from "@/lib/admin-listings-types";
@@ -51,6 +52,7 @@ function toAdminRow(
     created_at: row.created_at != null ? String(row.created_at) : null,
     created_client:
       row.created_client != null ? String(row.created_client) : null,
+    created_via: row.created_via != null ? String(row.created_via) : null,
     feed_rank: row.feed_rank,
     tier_label: feedSortTierLabel(tier),
     is_demoted: row.quality_demoted_at != null && String(row.quality_demoted_at).trim() !== "",
@@ -77,8 +79,11 @@ export async function fetchAdminListingsForGrid(
   };
 
   let result: RowsResult = (await query) as RowsResult;
-  if (result.error && /created_client/i.test(result.error.message)) {
-    const withoutClient = ADMIN_LISTING_SELECT.replace(", created_client", "");
+  if (result.error && /created_via|created_client/i.test(result.error.message)) {
+    const withoutClient = ADMIN_LISTING_SELECT.replace(", created_via", "").replace(
+      ", created_client",
+      ""
+    );
     result = (await service
       .from(table)
       .select(withoutClient)

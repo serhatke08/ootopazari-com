@@ -31,7 +31,6 @@ import type { PriceRatingSummary } from "@/lib/listing-price-ratings";
 import { EMPTY_PRICE_RATING_SUMMARY } from "@/lib/listing-price-ratings";
 import { listingDisplayTitle } from "@/lib/listing-display-title";
 import { listingNeedsOwnerEids } from "@/lib/listing-eids";
-import { ListingEidsPendingBadge } from "@/components/ListingEidsPendingBadge";
 
 type Props = {
   listing: ListingRow;
@@ -212,7 +211,7 @@ export function ListingCard({
   const showBoostLabel = isHomeGrid && boostActive && !showAcilBadge;
   const showBoostGoldBorder = Boolean(boostActive);
   const showGaleriBadge = listingIsGaleriDealer(listing);
-  const showEidsBadge = listingNeedsOwnerEids(listing);
+  const needsOwnerEids = listingNeedsOwnerEids(listing);
   const maskedMileage = formatMaskedMileage(listing.vehicle_mileage);
   const displayTitle = listingDisplayTitle({
     title: typeof listing.title === "string" ? listing.title : null,
@@ -268,11 +267,6 @@ export function ListingCard({
       {showGaleriBadge ? <ListingGaleriBadge /> : null}
       {showBoostLabel ? <ListingBoostChrome /> : null}
       {showAcilBadge && !inactive ? <ListingAcilBadge /> : null}
-      {showEidsBadge ? (
-        <div className="pointer-events-none absolute left-[5px] top-[5px] z-20">
-          <ListingEidsPendingBadge size={20} />
-        </div>
-      ) : null}
       {href ? (
         <Link href={href} className="block">
           {imageFrame}
@@ -311,10 +305,10 @@ export function ListingCard({
       {passivePayment || (activationPassive && !expired) ? (
         <div className="border-b border-zinc-900 bg-zinc-900 px-2 py-2 sm:px-4">
           <p className="text-center text-[11px] font-black uppercase tracking-wide text-white sm:text-xs">
-            {showEidsBadge ? "e-Devlet bekleniyor" : "İlan aktif değil"}
+            {needsOwnerEids ? "e-Devlet bekleniyor" : "İlan aktif değil"}
           </p>
           <p className="mt-0.5 text-center text-[10px] font-semibold text-zinc-200 sm:text-[11px]">
-            {showEidsBadge
+            {needsOwnerEids
               ? "Pasifte. Plakayı e-Devlet ile doğrulayınca yayına alınabilir."
               : `Vitrinde görünmüyor. Aktifleştirmek için ${feeLabel} ₺ öde.`}
           </p>

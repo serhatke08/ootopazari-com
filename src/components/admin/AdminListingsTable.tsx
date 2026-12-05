@@ -137,7 +137,17 @@ export function AdminListingsTable({ initialRows }: Props) {
                 <tr key={row.id} className="text-zinc-800">
                   <td className="px-3 py-2 font-mono text-xs">{row.feed_rank}</td>
                   <td className="px-3 py-2">
-                    <AdminListingPlatformIcon client={row.created_client} />
+                    <span className="inline-flex items-center gap-1.5">
+                      <AdminListingPlatformIcon client={row.created_client} />
+                      {String(row.created_via ?? "").toLowerCase() === "otobot" ? (
+                        <span
+                          className="inline-flex items-center rounded-md bg-[#FFCC00] px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-zinc-900"
+                          title="Otobot hızlı ilan"
+                        >
+                          Otobot
+                        </span>
+                      ) : null}
+                    </span>
                   </td>
                   <td className="px-3 py-2 font-mono text-xs">
                     {row.listing_number ?? "—"}

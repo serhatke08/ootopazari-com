@@ -8,7 +8,7 @@ export const FEATURE_BOOST_PACKS = [
     productId: "feature_boost_one_time",
     days: 1,
     label: "1 gün",
-    subtitle: "Tek seferlik",
+    subtitle: "Hemen + 24 saat sonra bir kez daha",
     fallbackPriceTry: 29.99,
   },
   {

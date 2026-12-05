@@ -10,18 +10,17 @@ export function listingEidsPending(listing: Record<string, unknown>): boolean {
   return status === "pending" || status === "skipped";
 }
 
-/** Sahip, pasif ilanda e-Devlet / plaka doğrulamasını bitirmeli. */
+/** Sahip, pasif ilanda e-Devlet’i bitirmeli.
+ *  Yalnızca pending/skipped — yayındaki ilanda asla ikon yok. */
 export function listingNeedsOwnerEids(
   listing: Record<string, unknown>
 ): boolean {
   if (listingEidsVerified(listing)) return false;
-  if (listingEidsPending(listing)) return true;
   const live =
     String(listing.activation_status ?? "active").trim().toLowerCase() ===
     "active";
   if (live) return false;
-  const plate = String(listing.vehicle_plate ?? "").trim();
-  return plate.length > 0;
+  return listingEidsPending(listing);
 }
 
 export function isAdminSupportShellListing(

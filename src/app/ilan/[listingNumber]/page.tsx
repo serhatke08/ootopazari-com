@@ -73,6 +73,7 @@ import { ADSENSE_LISTING_DETAIL_SLOT } from "@/lib/adsense";
 import { AdSenseUnit } from "@/components/AdSenseUnit";
 import { ListingPublicChatPanelLoader } from "@/components/listing/ListingPublicChatPanelLoader";
 import { ListingOwnerEidsCard } from "@/components/listing/ListingOwnerEidsCard";
+import { listingNeedsOwnerEids } from "@/lib/listing-eids";
 import { fetchListingPublicComments } from "@/lib/listing-public-comments";
 import { displayNameFromAuthUser } from "@/lib/user-display-name";
 type Props = { params: Promise<{ listingNumber: string }> };
@@ -1069,17 +1070,7 @@ async function IlanDetayBody({ listingParam }: { listingParam: string }) {
           </p>
         </div>
       ) : null}
-      {isOwner &&
-      id &&
-      String(row.eids_status ?? "").toLowerCase() !== "verified" &&
-      !row.eids_verified_at &&
-      (String(row.eids_status ?? "").toLowerCase() === "pending" ||
-        !!pick(row, [
-          "vehicle_plate",
-          "plate_number",
-          "plaka",
-          "license_plate",
-        ])) ? (
+      {isOwner && id && listingNeedsOwnerEids(row as Record<string, unknown>) ? (
         <ListingOwnerEidsCard
           listingId={id}
           listingNumber={listing.listing_number as string | number | null}
@@ -1153,24 +1144,7 @@ async function IlanDetayBody({ listingParam }: { listingParam: string }) {
               compact
               overlay={
                 <div className="flex w-full items-start justify-between gap-1.5">
-                    {isOwner &&
-                    id &&
-                    String(row.eids_status ?? "").toLowerCase() !== "verified" &&
-                    (String(row.eids_status ?? "").toLowerCase() === "pending" ||
-                      String(row.eids_status ?? "").toLowerCase() === "skipped") ? (
-                      <span className="inline-flex h-9 items-center rounded-full bg-white/90 px-1.5 shadow-sm">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="/branding/edevlet_icon.png"
-                          alt=""
-                          width={22}
-                          height={22}
-                          className="h-5 w-5 object-contain"
-                        />
-                      </span>
-                    ) : (
-                      <span />
-                    )}
+                    <span />
                     <div className="flex items-start justify-end gap-1.5">
                     {id && !isSuspendedDetailView ? (
                       <FavoriteHeart

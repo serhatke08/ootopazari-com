@@ -51,7 +51,8 @@ export function ResetPasswordForm() {
           setReady(true);
           return;
         }
-        const appUrl = `${APP_SCHEME}?code=${encodeURIComponent(code)}`;
+        // type=recovery: uygulama OAuth callback ile karıştırmasın, şifre ekranı açsın.
+        const appUrl = `${APP_SCHEME}?code=${encodeURIComponent(code)}&type=recovery`;
         window.location.href = appUrl;
         window.setTimeout(() => {
           if (!cancelled) setExpired(true);

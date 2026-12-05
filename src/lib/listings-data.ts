@@ -1413,22 +1413,126 @@ export async function fetchListingsByIdsAny(
   return (data ?? []) as unknown as ListingRow[];
 }
 
+const LISTING_OWNER_MINIMAL_SELECT = [
+  "id",
+  "listing_number",
+  "title",
+  "price",
+  "image_url",
+  "city_name",
+  "city_id",
+  "category_id",
+  "vehicle_brand_id",
+  "vehicle_model",
+  "vehicle_year",
+  "fuel_type",
+  "transmission_type",
+  "vehicle_mileage",
+  "created_at",
+  "user_id",
+  "moderation_status",
+  "featured_until",
+  "featured_started_at",
+  "activation_status",
+  "activated_at",
+  "acil_until",
+  "acil_started_at",
+  "dealer_type_scope",
+  "rental_only",
+  "eids_status",
+  "eids_verified_at",
+].join(", ");
+
 /** Oturum açmış kullanıcının kendi ilanları (moderasyon filtresi yok; RLS ile sınırlanır). */
 export async function fetchListingsForUser(
   supabase: SupabaseClient,
   userId: string
 ): Promise<ListingRow[]> {
-  const { data, error } = await supabase
-    .from("listings")
-    .select(LISTING_SELECT)
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false, nullsFirst: false });
+  // 1) RPC — select/embed kırılmalarından bağımsız.
+  try {
+    const { data: rpcData, error: rpcErr } = await supabase.rpc(
+      "owner_account_listings",
+      { p_user_id: userId }
+    );
+    if (!rpcErr && Array.isArray(rpcData) && rpcData.length > 0) {
+      return rpcData as unknown as ListingRow[];
+    }
+    if (rpcErr) {
+      console.warn("fetchListingsForUser rpc:", rpcErr.message);
+    }
+  } catch (e) {
+    console.warn("fetchListingsForUser rpc:", e);
+  }
 
+  const run = async (select: string) =>
+    supabase
+      .from("listings")
+      .select(select)
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false, nullsFirst: false });
+
+  let { data, error } = await run(LISTING_SELECT);
   if (error) {
     console.warn("fetchListingsForUser:", error.message);
-    return [];
+    ({ data, error } = await run(LISTING_OWNER_MINIMAL_SELECT));
+    if (error) {
+      console.warn("fetchListingsForUser fallback:", error.message);
+      return [];
+    }
   }
-  return (data ?? []) as unknown as ListingRow[];
+
+  const rows = (data ?? []) as unknown as ListingRow[];
+
+  // Galeri stoğu da Hesabım’da görünsün (ayrı tabloda olabilir).
+  // galeri_listings’te rental_only / eids / acil kolonları yok.
+  const GALERI_OWNER_SELECT = [
+    "id",
+    "listing_number",
+    "title",
+    "price",
+    "image_url",
+    "city_name",
+    "city_id",
+    "category_id",
+    "vehicle_brand_id",
+    "vehicle_model",
+    "vehicle_year",
+    "fuel_type",
+    "transmission_type",
+    "vehicle_mileage",
+    "created_at",
+    "user_id",
+    "moderation_status",
+    "featured_until",
+    "featured_started_at",
+    "activation_status",
+    "activated_at",
+  ].join(", ");
+  try {
+    const galeri = await supabase
+      .from("galeri_listings")
+      .select(GALERI_OWNER_SELECT)
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false, nullsFirst: false });
+    if (!galeri.error && galeri.data?.length) {
+      const seen = new Set(rows.map((r) => String(r.id ?? "")));
+      for (const g of galeri.data as unknown as ListingRow[]) {
+        const id = String(g.id ?? "");
+        if (id && !seen.has(id)) rows.push(g);
+      }
+      rows.sort((a, b) => {
+        const da = Date.parse(String(a.created_at ?? "")) || 0;
+        const db = Date.parse(String(b.created_at ?? "")) || 0;
+        return db - da;
+      });
+    } else if (galeri.error) {
+      console.warn("fetchListingsForUser galeri:", galeri.error.message);
+    }
+  } catch (e) {
+    console.warn("fetchListingsForUser galeri:", e);
+  }
+
+  return rows;
 }
 
 /** Herkesin görebileceği profil ziyaret sayfası için: yalnızca onaylı ilanlar. */

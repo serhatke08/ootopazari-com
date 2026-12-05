@@ -11,6 +11,8 @@ export type AdminListingRow = {
   created_at: string | null;
   /** ios | android | web — yayınlandığı istemci */
   created_client: string | null;
+  /** otobot hızlı ilan; değilse boş */
+  created_via: string | null;
   feed_rank: number;
   tier_label: string;
   is_demoted: boolean;

@@ -2168,12 +2168,23 @@ export function CreateListingFlow({
         !quotaNow ||
         quotaNow.unlimited ||
         quotaNow.remaining > 0;
-      const eidsPending =
+      const eidsSkipped =
         !isEditMode &&
         isVehicle &&
         WEB_EIDS_STEP_ENABLED &&
         !eidsVehicleOk;
-      const publishAsPassive = !isEditMode && (!freeRightsLeft || eidsPending);
+      // Admin switch: atlayanları pasife zorla (kapalıysa eski gibi yayına çıkabilir).
+      let eidsForcePassive = false;
+      if (eidsSkipped) {
+        try {
+          const { data: flag } = await supabase.rpc("eids_skip_forces_passive");
+          eidsForcePassive = flag === true;
+        } catch {
+          eidsForcePassive = true;
+        }
+      }
+      const publishAsPassive =
+        !isEditMode && (!freeRightsLeft || eidsForcePassive);
 
       const resolvedModel = childId || parentId || modelId;
 

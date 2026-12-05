@@ -88,6 +88,17 @@ export function humanizeEidsLookupError(input: {
     if (/Servis Bulunamadi|404/i.test(raw)) {
       return "Araç yetki servisi bulunamadı. Destek ekibine bildir.";
     }
+    if (
+      /err-300|noterstatus|araç bilgisi doğrulanamadı|arac bilgisi dogrulanamadi/i.test(
+        raw
+      )
+    ) {
+      return (
+        "Bakanlık/noter bu plakayı senin e-Devlet hesabın için doğrulayamadı (ERR-300). " +
+        "Plakayı kontrol et; araç sende, ailende veya galeri yetkisinde olmalı. " +
+        "Plaka seninse birkaç dakika sonra tekrar dene — noter servisi de düşmüş olabilir."
+      );
+    }
     if (/yetki|izin|yetkili değil|bulunamadı/i.test(raw)) {
       return "Bu plaka için yetkin görünmüyor. Plakayı kontrol et; araç sende / yetkilinde değilse Ticaret Bakanlığı reddeder.";
     }
