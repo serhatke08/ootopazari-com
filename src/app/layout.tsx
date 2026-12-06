@@ -134,7 +134,7 @@ export default function RootLayout({
             <SiteHeader />
           </Suspense>
           <SiteMainShell>
-            <main className="flex min-h-[calc(100dvh-9.5rem)] flex-1 flex-col bg-zinc-50">
+            <main className="flex w-full shrink-0 flex-col bg-zinc-50">
               {children}
             </main>
             <SiteFooter loggedIn={false} hasListings={false} />
