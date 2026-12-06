@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useIsClient } from "@/hooks/use-is-client";
 import {
-  APP_DOWNLOAD_LABEL,
   appStoreUrl,
   detectMobileStore,
   playStoreUrl,
@@ -15,8 +14,16 @@ import {
 } from "@/lib/app-stores";
 
 const STORAGE_KEY = "oto_app_download_promo_dismissed_at";
+const BANNER_DISMISS_KEY = "oto_mobile_install_banner_closed";
 const DISMISS_MS = 3 * 24 * 60 * 60 * 1000;
 const SHOW_DELAY_MS = 700;
+const STAT_SLIDE_MS = 4000;
+
+const BANNER_STATS = [
+  { id: "1b", kind: "downloads" as const, text: "1B indirme" },
+  { id: "5b", kind: "downloads" as const, text: "5B indirme" },
+  { id: "star", kind: "rating" as const, text: "4.9" },
+];
 
 /** e-Devlet / EİDS dönüşünde promo modal doğrulamayı bozar — hiç gösterme. */
 function isEidsFlowPath(pathname: string, search: string): boolean {
@@ -66,12 +73,77 @@ function isAdsCrawler(ua: string): boolean {
   return /Googlebot|AdsBot|Mediapartners-Google|Google-AdSense/i.test(ua);
 }
 
-function MobileInstallBanner({ href }: { href: string }) {
+function bannerWasClosed(): boolean {
+  try {
+    return localStorage.getItem(BANNER_DISMISS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function closeBanner() {
+  try {
+    localStorage.setItem(BANNER_DISMISS_KEY, "1");
+  } catch {
+    /* ignore */
+  }
+}
+
+function BannerStatRotator() {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setIndex((current) => (current + 1) % BANNER_STATS.length);
+    }, STAT_SLIDE_MS);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const stat = BANNER_STATS[index];
+
+  return (
+    <p className="relative mt-0.5 h-4 overflow-hidden text-[11px] leading-4 text-zinc-500">
+      <span
+        key={stat.id}
+        className="absolute inset-x-0 top-0 flex items-center gap-1 [animation:banner-stat-in_380ms_ease-out]"
+      >
+        {stat.kind === "rating" ? (
+          <>
+            <span className="text-[12px] leading-none text-[#f5b400]" aria-hidden>
+              ★
+            </span>
+            <span>{stat.text}</span>
+          </>
+        ) : (
+          stat.text
+        )}
+      </span>
+    </p>
+  );
+}
+
+function MobileInstallBanner({
+  href,
+  storeLabel,
+  onClose,
+}: {
+  href: string;
+  storeLabel: string;
+  onClose: () => void;
+}) {
   return (
     <aside
-      className="flex shrink-0 items-center gap-2.5 border-t border-zinc-200 bg-white px-3 py-2 md:hidden"
+      className="relative flex shrink-0 items-center gap-2.5 border-t border-zinc-200 bg-white px-3 py-2 pr-8 md:hidden"
       aria-label="Oto Pazarı uygulamasını indir"
     >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Bannerı kapat"
+        className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full text-base leading-none text-zinc-400"
+      >
+        ×
+      </button>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/menu/pazar.png?v=20260413"
@@ -84,14 +156,13 @@ function MobileInstallBanner({ href }: { href: string }) {
         <p className="truncate text-sm font-bold leading-tight text-zinc-950">
           Oto Pazarı
         </p>
-        <p className="mt-0.5 truncate text-[11px] leading-tight text-zinc-500">
-          {APP_DOWNLOAD_LABEL}
-        </p>
+        <BannerStatRotator />
       </div>
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
+        aria-label={storeLabel}
         className="shrink-0 rounded-full bg-[#01875f] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white"
       >
         İndir
@@ -107,12 +178,14 @@ export function AppDownloadPromoPopup() {
   const search = searchParams?.toString() ? `?${searchParams.toString()}` : "";
   const [open, setOpen] = useState(false);
   const [narrow, setNarrow] = useState(false);
+  const [bannerClosed, setBannerClosed] = useState(false);
   const [store, setStore] = useState<MobileStoreKind>("other");
   const blockForEids = isEidsFlowPath(pathname, search);
 
   useEffect(() => {
     if (!mounted) return;
     setStore(detectMobileStore(navigator.userAgent));
+    setBannerClosed(bannerWasClosed());
   }, [mounted]);
 
   useEffect(() => {
@@ -161,7 +234,19 @@ export function AppDownloadPromoPopup() {
   const href = storeUrlForKind(store);
 
   if (narrow) {
-    return <MobileInstallBanner href={href} />;
+    if (bannerClosed) return null;
+    return (
+      <MobileInstallBanner
+        href={href}
+        storeLabel={
+          store === "ios" ? "App Store’dan indir" : "Google Play’den indir"
+        }
+        onClose={() => {
+          closeBanner();
+          setBannerClosed(true);
+        }}
+      />
+    );
   }
 
   if (!open) return null;

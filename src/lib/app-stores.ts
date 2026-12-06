@@ -36,9 +36,6 @@ export function storeUrlForKind(kind: MobileStoreKind): string {
   return playStoreUrl();
 }
 
-/** Play vitrin kovası (1.000+). Kesin sayaç değil. */
-export const APP_DOWNLOAD_LABEL = "1 B+ indirme";
-
 export function storeLabelForKind(kind: MobileStoreKind): string {
   if (kind === "ios") return "App Store’dan indir";
   if (kind === "android") return "Google Play’den indir";
