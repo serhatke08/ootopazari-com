@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { SupabasePublicEnv } from "@/lib/env";
 import type {
@@ -27,6 +27,10 @@ import {
   formatHomeFilterRangeChip,
 } from "@/lib/home-filter-client";
 import { HomeListingsGrid } from "@/components/HomeListingsGrid";
+import {
+  catalogBrowseStep,
+  HomeCatalogPicker,
+} from "@/components/HomeCatalogPicker";
 import { BrandPagePlaceholder } from "@/components/BrandPagePlaceholder";
 import { HomeSidebar } from "@/components/HomeSidebar";
 import { HomeAcilRail } from "@/components/HomeAcilRail";
@@ -216,6 +220,15 @@ export function HomePageListings({
     })();
   }, [activeQuery, serverQuery]);
 
+  const catalogStep = catalogBrowseStep(activeFilters);
+  const [showListingsAnyway, setShowListingsAnyway] = useState(false);
+  const showCatalog = catalogStep !== "listings" && !showListingsAnyway;
+  const revealListings = useCallback(() => setShowListingsAnyway(true), []);
+
+  useEffect(() => {
+    setShowListingsAnyway(false);
+  }, [activeQuery]);
+
   const categoryId = activeFilters.categoryId;
   const cityIds = activeFilters.cityIds ?? [];
   const vehicleBrandId = activeFilters.vehicleBrandId;
@@ -256,17 +269,19 @@ export function HomePageListings({
             <ListingFilters categories={categories} applied={activeFilters} />
           </div>
 
-          {!hasFilters ? (
+          {!hasFilters && !showCatalog ? (
             <HomeAcilRail items={acilItems} env={env} loggedIn={loggedIn} />
           ) : null}
 
+          {showCatalog ? null : (
           <div className="mb-2 flex items-center gap-1.5">
             <h2 className="mr-auto shrink-0 text-sm font-bold text-zinc-900 sm:text-base">
               {heading}
             </h2>
           </div>
+          )}
 
-          {hasFilters ? (
+          {hasFilters && !showCatalog ? (
             <p className="mb-3 text-sm text-zinc-600">
               {showSkeleton ? "Aranıyor…" : `${total} sonuç`}
               {citySummary ? ` · ${citySummary}` : ""}
@@ -292,7 +307,13 @@ export function HomePageListings({
             />
           ) : null}
 
-          {showSkeleton ? (
+          {showCatalog ? (
+            <HomeCatalogPicker
+              filters={activeFilters}
+              categories={categories}
+              onEmpty={revealListings}
+            />
+          ) : showSkeleton ? (
             <BrandPagePlaceholder compact />
           ) : error ? (
             <p className="text-sm text-red-600" role="alert">

@@ -901,6 +901,8 @@ function VehicleCascadeSidebarInner({
                     setExpandedCategoryId(slot.id);
                     setCategoryId(slot.id);
                     resetBelowCategory();
+                    router.push(`/?category_id=${encodeURIComponent(slot.id)}`);
+                    onNavigate?.();
                   }}
                   className={categoryListRowClass(false, compact)}
                 >
