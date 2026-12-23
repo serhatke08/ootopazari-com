@@ -18,6 +18,7 @@ import {
 } from "@/lib/bayi-types";
 import { normalizeDealerState } from "@/lib/bayi-application-status";
 import { getSeoHubByPath } from "@/lib/seo-hubs";
+import { filterPublicDealerIds } from "@/lib/dealer-public";
 import { dealerTheme } from "@/lib/dealer-theme";
 import { DealerTypeLogo } from "@/components/DealerTypeLogo";
 
@@ -134,7 +135,7 @@ export default async function BayiTypePage({ params, searchParams }: Props) {
       ? resolveHomeListingsFeedFilters(supabase, getSp)
       : Promise.resolve(null);
 
-  const [dealers, cities, categories, listingFilters, userApplication] =
+  const [dealerRows, cities, categories, listingFilters, userApplication] =
     await Promise.all([
       fetchPublicDealers(supabase, dealerType, {
         limit: 80,
@@ -156,6 +157,12 @@ export default async function BayiTypePage({ params, searchParams }: Props) {
           )
         : null,
     ]);
+
+  const publicDealerIds = await filterPublicDealerIds(
+    dealerType,
+    dealerRows.map((dealer) => dealer.id)
+  );
+  const dealers = dealerRows.filter((dealer) => publicDealerIds.has(dealer.id));
 
   const galeriFeed =
     dealerType === "galeri"

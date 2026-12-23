@@ -22,6 +22,7 @@ import { DealerVerifiedTick } from "@/components/bayi/DealerVerifiedTick";
 import { dealerTheme, parseAuthorizedBrands } from "@/lib/dealer-theme";
 import { ListingCard } from "@/components/ListingCard";
 import type { ListingRow } from "@/lib/listings-data";
+import { isPublicDealerProfile } from "@/lib/dealer-public";
 
 type Props = {
   params: Promise<{ type: string; id: string }>;
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const dealerType = type as DealerType;
 
   if (!DEALER_TYPES.includes(dealerType)) {
-    return { title: "Bayi Bulunamadı" };
+    notFound();
   }
 
   const env = tryGetSupabaseEnv();
@@ -46,8 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = await createSupabaseServerClient();
   const dealer = await fetchDealerProfile(supabase, dealerType, id);
 
-  if (!dealer) {
-    return { title: "Bayi Bulunamadı" };
+  if (!dealer || !(await isPublicDealerProfile(dealerType, id))) {
+    notFound();
   }
 
   return {
@@ -56,6 +57,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: dealer.dealer_name,
       description: dealer.description || undefined,
+    },
+    alternates: {
+      canonical: `/bayi/${dealerType}/${encodeURIComponent(id)}`,
     },
   };
 }
@@ -80,7 +84,7 @@ export default async function BayiDetailPage({ params }: Props) {
   const supabase = await createSupabaseServerClient();
   const dealer = await fetchDealerProfile(supabase, dealerType, id);
 
-  if (!dealer) {
+  if (!dealer || !(await isPublicDealerProfile(dealerType, id))) {
     notFound();
   }
 

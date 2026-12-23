@@ -43,9 +43,8 @@ export const metadata: Metadata = {
   },
   description: SITE_HOME_DESCRIPTION,
   keywords: [...SITE_KEYWORDS],
-  alternates: {
-    canonical: "/",
-  },
+  // Canonical burada tanımlanmaz: alt sayfalar miras alıp ana sayfayı gösteriyordu.
+  // Her sayfa kendi canonical adresini verir.
   openGraph: {
     type: "website",
     locale: "tr_TR",

@@ -273,12 +273,16 @@ export function HomePageListings({
             <HomeAcilRail items={acilItems} env={env} loggedIn={loggedIn} />
           ) : null}
 
-          {showCatalog ? null : (
-          <div className="mb-2 flex items-center gap-1.5">
-            <h2 className="mr-auto shrink-0 text-sm font-bold text-zinc-900 sm:text-base">
-              {heading}
-            </h2>
-          </div>
+          {categoryId && catMap.get(categoryId)?.name ? (
+            <div className="mb-2 flex items-center gap-1.5">
+              <h1 className="mr-auto shrink-0 text-sm font-bold text-zinc-900 sm:text-base">
+                {heading}
+              </h1>
+            </div>
+          ) : (
+            <h1 className="sr-only lg:not-sr-only lg:mb-2 lg:mr-auto lg:block lg:text-base lg:font-bold lg:text-zinc-900">
+              Oto Pazarı — İkinci El ve Sıfır Araba İlanları
+            </h1>
           )}
 
           {hasFilters && !showCatalog ? (
@@ -508,3 +512,4 @@ function HomeFilterChips({
     </div>
   );
 }
+

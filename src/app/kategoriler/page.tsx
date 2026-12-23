@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Kategoriler",
   description: "Oto Pazarı araç kategorileri",
+  alternates: { canonical: "/kategoriler" },
 };
 
 const HIDDEN_CODES = new Set([

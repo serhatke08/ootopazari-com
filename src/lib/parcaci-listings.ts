@@ -107,9 +107,10 @@ export async function fetchPublicParcaciListingById(
   const { data, error } = await supabase
     .from("parcaci_listings")
     .select(
-      "id,title,description,price,image_url,city_name,created_at,moderation_status,user_id"
+      "id,title,description,price,image_url,city_name,created_at,moderation_status,activation_status,user_id"
     )
     .eq("id", id)
+    .eq("moderation_status", "approved")
     .maybeSingle();
 
   if (error) {
@@ -117,6 +118,12 @@ export async function fetchPublicParcaciListingById(
     return null;
   }
   if (!data) return null;
+  const activation = String(
+    (data as { activation_status?: string | null }).activation_status ?? ""
+  )
+    .trim()
+    .toLowerCase();
+  if (activation && activation !== "active") return null;
   return toCardItem(data as Record<string, unknown>);
 }
 

@@ -974,14 +974,19 @@ async function IlanDetayBody({ listingParam }: { listingParam: string }) {
   const vehicleYearRaw = pick(row, ["vehicle_year", "year", "model_year"]);
   const vehicleYear =
     vehicleYearRaw != null ? Number(vehicleYearRaw) : null;
-  const mileageRaw = pick(row, ["mileage", "km", "kilometre"]);
+  const mileageRaw = pick(row, [
+    "vehicle_mileage",
+    "mileage",
+    "km",
+    "kilometre",
+  ]);
   const mileageKm =
     mileageRaw != null ? Number(mileageRaw) : null;
   const fuelType = strCell(
     pick(row, ["fuel_type", "fuel", "yakit", "yakıt"])
   );
   const transmission = strCell(
-    pick(row, ["transmission", "gearbox", "vites"])
+    pick(row, ["transmission_type", "transmission", "gearbox", "vites"])
   );
 
   const listingJsonLd =
@@ -1064,7 +1069,7 @@ async function IlanDetayBody({ listingParam }: { listingParam: string }) {
         >
           <p className="font-semibold">İlan süresi doldu</p>
           <p className="mt-1 text-sm text-amber-900/90">
-            30 günlük yayın süresi bittiği için ilan pasife alındı.{" "}
+            Yayın süresi dolduğu için ilan pasife alındı.{" "}
             {formatListingPurgeCountdown(listing)} Profil → İlanlarım üzerinden
             tekrar aktif edebilirsiniz; bu 1 ilan hakkı kullanır.
           </p>
@@ -1118,9 +1123,15 @@ async function IlanDetayBody({ listingParam }: { listingParam: string }) {
       <div className="listing-detail-title mb-2 flex items-center gap-1 px-4 md:mb-3 md:px-0">
         <ListingBackButton />
         <h1 className="min-w-0 flex-1 text-base font-semibold leading-snug text-black sm:text-lg">
-          {(listing.title as string) ?? "İlan"}
+          {seoLabel}
         </h1>
       </div>
+      {String(listing.title ?? "").trim() &&
+      String(listing.title).trim() !== seoLabel ? (
+        <p className="mb-2 px-4 text-sm text-zinc-700 md:px-0">
+          {String(listing.title).trim()}
+        </p>
+      ) : null}
 
       <div className="listing-detail-layout">
         <div className="listing-detail-gallery min-w-0 px-4 md:px-0">

@@ -2,7 +2,7 @@
 export const SITE_DISPLAY_NAME = "Oto Pazarı";
 
 /** Google ana sonuç title — kısa marka adı. */
-export const SITE_HOME_TITLE = SITE_DISPLAY_NAME;
+export const SITE_HOME_TITLE = `${SITE_DISPLAY_NAME} — İkinci El ve Sıfır Araba İlanları`;
 
 /** Description / intro için anahtar kelime özeti (title değil). */
 export const SITE_HOME_TITLE_SUFFIX =

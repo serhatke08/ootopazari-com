@@ -120,13 +120,7 @@ export default async function AnaSayfa({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(seoJsonLd),
-        }}
-      />
+      {/* JSON-LD yalnızca HomeListingsLoader içinde basılır (ItemList dahil). */}
       <HomeQuickLinksStrip />
       <Suspense fallback={<HomeListingsFallback />}>
         <HomeListingsLoader env={env} get={get} siteOrigin={siteOrigin} />

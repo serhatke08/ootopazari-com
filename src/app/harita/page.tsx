@@ -4,6 +4,7 @@ import { HaritaMap } from "./HaritaMap";
 export const metadata: Metadata = {
   title: "Harita",
   description: "Bayi, petrol, yemek ve otel haritası",
+  alternates: { canonical: "/harita" },
 };
 
 export default function HaritaPage() {

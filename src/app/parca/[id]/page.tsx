@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `Parca Ilani ${id}`,
     description: "Parca ilan detayi, fiyat ve urun durumu bilgileri.",
+    alternates: { canonical: `/parca/${encodeURIComponent(id)}` },
   };
 }
 
