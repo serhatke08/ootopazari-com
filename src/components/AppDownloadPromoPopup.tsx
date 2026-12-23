@@ -21,7 +21,6 @@ const STAT_SLIDE_MS = 4000;
 
 const BANNER_STATS = [
   { id: "1b", kind: "downloads" as const, text: "1B indirme" },
-  { id: "5b", kind: "downloads" as const, text: "5B indirme" },
   { id: "star", kind: "rating" as const, text: "4.9" },
 ];
 

@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { SupabasePublicEnv } from "@/lib/env";
-import { listingCoverCandidateUrls } from "@/lib/storage";
+import { listingCoverCandidateUrls, publicListingImageUrl } from "@/lib/storage";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Props = {
   env: SupabasePublicEnv;
@@ -22,6 +23,19 @@ type Props = {
   fetchPriority?: "high" | "low" | "auto";
   onLoaded?: () => void;
 };
+
+const IMAGE_EXT = /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i;
+
+function listingImageSortIndex(name: string): number {
+  const base = name.trim().split(".")[0] ?? "";
+  const stamped = base.match(/_(\d+)$/);
+  if (stamped) {
+    const n = Number(stamped[1]);
+    return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER;
+  }
+  const n = Number(base);
+  return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER;
+}
 
 export function ListingCoverImage({
   env,
@@ -46,16 +60,20 @@ export function ListingCoverImage({
   const [index, setIndex] = useState(0);
   const [useNative, setUseNative] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [folderSrc, setFolderSrc] = useState<string | null>(null);
   const notifiedRef = useRef(false);
+  const folderTriedRef = useRef(false);
 
   useEffect(() => {
     setIndex(0);
     setUseNative(false);
     setLoaded(false);
+    setFolderSrc(null);
     notifiedRef.current = false;
+    folderTriedRef.current = false;
   }, [imageUrl, listingId]);
 
-  const src = candidates[index] ?? null;
+  const src = folderSrc ?? candidates[index] ?? null;
   const imgClass = [
     objectFit === "cover" ? "object-cover" : "object-contain",
     "object-center transition duration-150 group-hover:opacity-[0.97]",
@@ -73,27 +91,72 @@ export function ListingCoverImage({
     }
   };
 
+  const tryFolder = () => {
+    const id = listingId?.trim();
+    if (!id || folderTriedRef.current) {
+      markLoaded();
+      return;
+    }
+    folderTriedRef.current = true;
+    const supabase = createSupabaseBrowserClient();
+    void supabase.storage
+      .from("listings-images")
+      .list(id, { limit: 100 })
+      .then(({ data, error }) => {
+        if (error || !data?.length) {
+          markLoaded();
+          return;
+        }
+        const names = data
+          .map((o) => o.name)
+          .filter((n) => n && !n.startsWith(".") && IMAGE_EXT.test(n))
+          .sort((a, b) => {
+            const ia = listingImageSortIndex(a);
+            const ib = listingImageSortIndex(b);
+            if (ia !== ib) return ia - ib;
+            return a.localeCompare(b);
+          });
+        const url = names
+          .map((name) => publicListingImageUrl(env, `${id}/${name}`))
+          .find((candidate) => candidate && !candidates.includes(candidate));
+        if (!url || url === folderSrc) {
+          markLoaded();
+          return;
+        }
+        setLoaded(false);
+        setUseNative(true);
+        setFolderSrc(url);
+      })
+      .catch(() => markLoaded());
+  };
+
   const tryNext = () => {
     setLoaded(false);
-    if (index + 1 < candidates.length) {
+    if (!folderSrc && index + 1 < candidates.length) {
       setIndex((i) => i + 1);
       return;
     }
-    if (!useNative) {
+    if (!folderSrc && !useNative && candidates.length > 0) {
       setUseNative(true);
       setIndex(0);
+      return;
+    }
+    if (!folderSrc) {
+      tryFolder();
       return;
     }
     markLoaded();
   };
 
   useEffect(() => {
-    if (!deferLoad && candidates.length === 0) {
-      markLoaded();
+    if (deferLoad) return;
+    if (candidates.length === 0) {
+      if (listingId?.trim()) tryFolder();
+      else markLoaded();
     }
-    // markLoaded intentionally omitted — only empty-candidate path
+    // markLoaded / tryFolder intentionally omitted — empty-candidate path
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [candidates.length, deferLoad]);
+  }, [candidates.length, deferLoad, listingId]);
 
   if (deferLoad) {
     return (
