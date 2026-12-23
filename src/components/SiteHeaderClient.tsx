@@ -16,6 +16,7 @@ import { useUserHasListings } from "@/hooks/useUserHasListings";
 import { listingNumberFromSearchQuery } from "@/lib/listing-number-search";
 import { buildListingSeoPath, isListingDetailPath } from "@/lib/listing-seo";
 import type { BayiApplicationMenuRow } from "@/lib/bayi-applications";
+import { isDealerStorefrontPath } from "@/lib/bayi-types";
 import { initialFromName } from "@/lib/user-display-name";
 import { dedupeMessageNotifications } from "@/lib/user-notifications";
 
@@ -405,6 +406,8 @@ export function SiteHeaderClient({
   }
 
   const hideTopNavOnMobile = isListingDetailPath(pathname);
+
+  if (isDealerStorefrontPath(pathname)) return null;
 
   return (
     <>

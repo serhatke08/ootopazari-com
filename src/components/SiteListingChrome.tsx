@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
+import { isDealerStorefrontPath } from "@/lib/bayi-types";
 import { isListingDetailPath } from "@/lib/listing-seo";
 
 function Pulse({ className }: { className: string }) {
@@ -14,6 +15,7 @@ function Pulse({ className }: { className: string }) {
 export function SiteHeaderFallback() {
   const pathname = usePathname();
   const hideOnMobileListing = isListingDetailPath(pathname);
+  if (isDealerStorefrontPath(pathname)) return null;
 
   return (
     <header

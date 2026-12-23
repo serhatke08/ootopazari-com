@@ -33,6 +33,26 @@ export function generateStaticParams() {
   return DEALER_TYPES.map((type) => ({ type }));
 }
 
+function BackHomeLink() {
+  return (
+    <Link
+      href="/"
+      aria-label="Ana sayfa"
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+    >
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+        <path
+          d="M15 19l-7-7 7-7"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </Link>
+  );
+}
+
 function parseDealerType(type: string): DealerType | null {
   return DEALER_TYPES.includes(type as DealerType)
     ? (type as DealerType)
@@ -192,6 +212,7 @@ export default async function BayiTypePage({ params, searchParams }: Props) {
       >
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3 md:gap-4">
+            <BackHomeLink />
             {theme.logoSrc ? (
               <DealerTypeLogo src={theme.logoSrc} size={64} />
             ) : (
@@ -237,6 +258,7 @@ export default async function BayiTypePage({ params, searchParams }: Props) {
           >
             <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
               <div className="flex min-w-0 items-center gap-4">
+                <BackHomeLink />
                 {theme.logoSrc ? (
                   <DealerTypeLogo src={theme.logoSrc} size={64} />
                 ) : (

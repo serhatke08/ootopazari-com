@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LegalPageLinks } from "@/components/LegalPageLinks";
+import { isDealerStorefrontPath } from "@/lib/bayi-types";
 
 const quickLinks = (hasListings: boolean) =>
   [
@@ -24,7 +25,11 @@ export function SiteFooter({
 }) {
   const pathname = usePathname() || "";
   // Sohbet ekranı tam yükseklik kullansın — footer scroll tuzağı olmasın
-  if (pathname.startsWith("/mesajlar") || pathname.startsWith("/harita")) {
+  if (
+    pathname.startsWith("/mesajlar") ||
+    pathname.startsWith("/harita") ||
+    isDealerStorefrontPath(pathname)
+  ) {
     return null;
   }
 

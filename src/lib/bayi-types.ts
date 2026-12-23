@@ -18,6 +18,18 @@ export const DEALER_TYPES = [
 ] as const;
 export type DealerType = (typeof DEALER_TYPES)[number];
 
+/** Halka açık bayi vitrini (`/bayi/galeri`, `/bayi/galeri/<id>`); panel ve başvuru hariç. */
+export function isDealerStorefrontPath(
+  pathname: string | null | undefined
+): boolean {
+  const parts = (pathname ?? "").split("/").filter(Boolean);
+  return (
+    parts[0] === "bayi" &&
+    (parts.length === 2 || parts.length === 3) &&
+    (DEALER_TYPES as readonly string[]).includes(parts[1] ?? "")
+  );
+}
+
 export const DEALER_TYPE_LABELS: Record<DealerType, string> = {
   galeri: "Galeri",
   parcaci: "Yedek Parça",

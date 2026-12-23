@@ -99,7 +99,21 @@ export function BayiGaleriMarket({
   return (
     <div className="bg-white pb-4 md:bg-transparent">
       <div className="grid h-12 grid-cols-[1fr_auto_1fr] items-center bg-[#5D17EB] px-1 text-white md:hidden">
-        <span aria-hidden />
+        <Link
+          href="/"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full"
+          aria-label="Ana sayfa"
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+            <path
+              d="M15 19l-7-7 7-7"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </Link>
         <h1 className="truncate px-2 text-center text-[17px] font-bold uppercase tracking-[0.6px]">
           Galeri
         </h1>
