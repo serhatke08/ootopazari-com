@@ -241,7 +241,7 @@ export function PublishSuccessOverlay(props: PublishSuccessOverlayProps) {
                 </span>
                 <span className="mt-0.5 block text-xs text-zinc-600">
                   Ana akışta daha görünür olsun (
-                  {FEATURE_BOOST_PACKS.map((p) => p.label).join(" / ")}).
+                  {FEATURE_BOOST_PACKS.map((p) => `${p.days} gün`).join(" / ")}).
                 </span>
               </span>
             </button>

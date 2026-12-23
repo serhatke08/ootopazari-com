@@ -221,7 +221,7 @@ export function HomeFilterSheet({
       categories.filter((c) => {
         if (isHiddenFilterCategory(c.code, c.name)) return false;
         if (draft.categoryId && c.id === draft.categoryId) return true;
-        if (!categoryCounts) return true;
+        if (!categoryCounts || categoryCounts.size === 0) return true;
         return (categoryCounts.get(c.id) ?? 0) > 0;
       }),
     [categories, categoryCounts, draft.categoryId]

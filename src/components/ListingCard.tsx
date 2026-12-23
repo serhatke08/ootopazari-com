@@ -319,7 +319,7 @@ export function ListingCard({
             Süresi doldu · pasif
           </p>
           <p className="mt-0.5 text-center text-[10px] text-amber-900/80 sm:text-[11px]">
-            30 günlük yayın bitti. {formatListingPurgeCountdown(listing)} Tekrar
+            Yayın süresi bitti. {formatListingPurgeCountdown(listing)} Tekrar
             aktif etmek 1 ilan hakkı kullanır.
           </p>
         </div>

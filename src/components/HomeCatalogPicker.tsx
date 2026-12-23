@@ -23,6 +23,8 @@ import {
   fetchBrandsByCategory,
   fetchPackagesForEngine,
   fetchSelectableBrandModels,
+  isPlaceholderHierarchyEngineName,
+  isPlaceholderHierarchyPackageName,
   type IdNameRow,
 } from "@/lib/vehicle-hierarchy";
 
@@ -134,7 +136,9 @@ export function HomeCatalogPicker({
               .order("sort_order", { ascending: true, nullsFirst: false })
               .order("name", { ascending: true })
           : { data: [] as { id: string; name: string | null }[] };
-        const engines = (engineRows ?? []) as IdNameRow[];
+        const engines = ((engineRows ?? []) as IdNameRow[]).filter(
+          (engine) => !isPlaceholderHierarchyEngineName(engine.name)
+        );
         const counts = await fetchApprovedListingCountsByEnginePackages(
           supabase,
           engines.map((engine) => engine.id),
@@ -166,9 +170,15 @@ export function HomeCatalogPicker({
             { categoryId }
           ),
         ]);
-        next = packages
+        const withCounts = packages
           .map((pkg) => ({ ...pkg, count: counts.get(pkg.id) ?? 0 }))
           .filter((pkg) => pkg.count > 0);
+        const onlyFiller =
+          withCounts.length > 0 &&
+          withCounts.every((pkg) =>
+            isPlaceholderHierarchyPackageName(pkg.name)
+          );
+        next = onlyFiller ? [] : withCounts;
       }
 
       if (cancelled) return;

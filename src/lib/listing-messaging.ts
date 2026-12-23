@@ -1,9 +1,4 @@
-import {
-  listingActivatedAt,
-  LISTING_ACTIVE_DAYS,
-} from "@/lib/listing-quota";
-
-const MS_DAY = 24 * 60 * 60 * 1000;
+import { listingIsPastActiveWindow } from "@/lib/listing-quota";
 
 /** İlan detay + mesajlaşma: onaylı ve yayın penceresi içinde mi? */
 export function isListingMessagingAllowed(
@@ -13,6 +8,7 @@ export function isListingMessagingAllowed(
         activation_status?: string | null;
         activated_at?: unknown;
         created_at?: unknown;
+        live_until?: unknown;
       }
     | null
     | undefined
@@ -34,11 +30,7 @@ export function isListingMessagingAllowed(
     return false;
   }
 
-  const liveSince = listingActivatedAt(listing);
-  if (
-    liveSince &&
-    liveSince.getTime() < Date.now() - LISTING_ACTIVE_DAYS * MS_DAY
-  ) {
+  if (listingIsPastActiveWindow(listing)) {
     return false;
   }
 
@@ -52,6 +44,7 @@ export function listingMessagingBlockedMessage(
         activation_status?: string | null;
         activated_at?: unknown;
         created_at?: unknown;
+        live_until?: unknown;
       }
     | null
     | undefined
@@ -83,11 +76,7 @@ export function listingMessagingBlockedMessage(
     return "Bu ilanın yayın süresi doldu. Yeni mesaj gönderilemez.";
   }
 
-  const liveSince = listingActivatedAt(listing);
-  if (
-    liveSince &&
-    liveSince.getTime() < Date.now() - LISTING_ACTIVE_DAYS * MS_DAY
-  ) {
+  if (listingIsPastActiveWindow(listing)) {
     return "Bu ilanın yayın süresi doldu. Yeni mesaj gönderilemez.";
   }
 

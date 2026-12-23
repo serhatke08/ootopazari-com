@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GalleryThumbnailStrip } from "@/components/GalleryThumbnailStrip";
+import { ListingWatermark } from "@/components/ListingWatermark";
 
 type GalleryProps = {
   images: string[];
@@ -64,21 +65,13 @@ export function ListingImageGallery({
 }: GalleryProps) {
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState(false);
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [focusSrc, setFocusSrc] = useState<string | null>(null);
   const [hiddenSrcs, setHiddenSrcs] = useState<Set<string>>(() => new Set());
   const swipeRef = useRef({
     pointerId: -1,
     startX: 0,
     startY: 0,
     moved: false,
-  });
-  const dragRef = useRef({
-    dragging: false,
-    startX: 0,
-    startY: 0,
-    startPanX: 0,
-    startPanY: 0,
   });
   const list = images.filter((u) => Boolean(u) && !hiddenSrcs.has(u));
   const main = list[active] ?? list[0];
@@ -110,50 +103,23 @@ export function ListingImageGallery({
 
   const goPrev = useCallback(() => {
     setActive((a) => (a > 0 ? a - 1 : list.length - 1));
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
   }, [list.length]);
 
   const goNext = useCallback(() => {
     setActive((a) => (a < list.length - 1 ? a + 1 : 0));
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
   }, [list.length]);
-
-  const clampPan = useCallback((x: number, y: number, z: number) => {
-    if (z <= 1) return { x: 0, y: 0 };
-    const maxX = ((z - 1) * window.innerWidth) / 2;
-    const maxY = ((z - 1) * window.innerHeight) / 2;
-    return {
-      x: Math.max(-maxX, Math.min(maxX, x)),
-      y: Math.max(-maxY, Math.min(maxY, y)),
-    };
-  }, []);
-
-  const setZoomSafely = useCallback(
-    (nextZoom: number) => {
-      const z = Math.max(1, Math.min(4, Number(nextZoom.toFixed(2))));
-      setZoom(z);
-      if (z <= 1) {
-        setPan({ x: 0, y: 0 });
-      } else {
-        setPan((p) => clampPan(p.x, p.y, z));
-      }
-    },
-    [clampPan]
-  );
-
-  const zoomIn = useCallback(() => setZoomSafely(zoom + 0.25), [zoom, setZoomSafely]);
-  const zoomOut = useCallback(() => setZoomSafely(zoom - 0.25), [zoom, setZoomSafely]);
-  const zoomReset = useCallback(() => {
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
-  }, []);
 
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightbox(false);
+      if (e.key === "Escape") {
+        setFocusSrc((current) => {
+          if (current) return null;
+          setLightbox(false);
+          return null;
+        });
+        return;
+      }
       if (!hasMultiple) return;
       if (e.key === "ArrowLeft") goPrev();
       if (e.key === "ArrowRight") goNext();
@@ -161,6 +127,7 @@ export function ListingImageGallery({
     window.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    document.getElementById("listing-photo-active")?.scrollIntoView({ block: "start" });
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
@@ -208,64 +175,13 @@ export function ListingImageGallery({
         else goPrev();
         return;
       }
-      if (!moved) {
-        setZoom(1);
-        setPan({ x: 0, y: 0 });
-        setLightbox(true);
-      }
+      if (!moved) setLightbox(true);
     },
     [hasMultiple, goNext, goPrev]
   );
 
   const onMainPointerCancel = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     swipeRef.current.pointerId = -1;
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  const onLightboxWheel = useCallback(
-    (e: React.WheelEvent<HTMLDivElement>) => {
-      e.preventDefault();
-      if (e.deltaY < 0) setZoomSafely(zoom + 0.18);
-      else setZoomSafely(zoom - 0.18);
-    },
-    [zoom, setZoomSafely]
-  );
-
-  const onPointerDown = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (zoom <= 1) return;
-      dragRef.current.dragging = true;
-      dragRef.current.startX = e.clientX;
-      dragRef.current.startY = e.clientY;
-      dragRef.current.startPanX = pan.x;
-      dragRef.current.startPanY = pan.y;
-      e.currentTarget.setPointerCapture(e.pointerId);
-    },
-    [zoom, pan]
-  );
-
-  const onPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!dragRef.current.dragging || zoom <= 1) return;
-      const dx = e.clientX - dragRef.current.startX;
-      const dy = e.clientY - dragRef.current.startY;
-      setPan(
-        clampPan(
-          dragRef.current.startPanX + dx,
-          dragRef.current.startPanY + dy,
-          zoom
-        )
-      );
-    },
-    [zoom, clampPan]
-  );
-
-  const onPointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    dragRef.current.dragging = false;
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
@@ -301,7 +217,7 @@ export function ListingImageGallery({
       <div
         className={`${mainFrameClass(compact)} ${
           edgeToEdge ? "rounded-lg" : ""
-        } cursor-zoom-in`}
+        } cursor-pointer`}
         onPointerDown={onMainPointerDown}
         onPointerMove={onMainPointerMove}
         onPointerUp={onMainPointerUp}
@@ -372,140 +288,85 @@ export function ListingImageGallery({
             </p>
           </>
         ) : null}
+        <ListingWatermark />
       </div>
 
       <div className={edgeToEdge ? "px-2 pb-2 md:px-0 md:pb-0" : ""}>
         <GalleryThumbnailStrip
           images={list}
           activeIndex={active}
-          onSelect={(idx) => {
-            setActive(idx);
-            setZoom(1);
-            setPan({ x: 0, y: 0 });
-          }}
+          onSelect={setActive}
         />
       </div>
 
       {lightbox ? (
         <div
-          className="fixed inset-0 z-[200] bg-black"
+          className="fixed inset-0 z-[200] flex flex-col bg-white"
           role="dialog"
           aria-modal="true"
-          aria-label="Tam ekran görsel"
-          onClick={() => setLightbox(false)}
+          aria-label="İlan fotoğrafları"
         >
-          <button
-            type="button"
-            className="absolute right-3 top-3 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-xl font-light leading-none text-white transition hover:bg-white/25 sm:right-4 sm:top-4"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightbox(false);
-            }}
-            aria-label="Kapat"
-          >
-            ×
-          </button>
-
-          <div className="absolute left-3 top-3 z-30 flex items-center gap-1.5 sm:left-4 sm:top-4">
-            <button
-              type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-lg text-white transition hover:bg-white/25"
-              onClick={(e) => {
-                e.stopPropagation();
-                zoomOut();
-              }}
-              aria-label="Uzaklaştır"
-            >
-              −
-            </button>
-            <button
-              type="button"
-              className="flex h-9 min-w-[3.25rem] items-center justify-center rounded-full bg-white/15 px-2 text-xs font-semibold text-white transition hover:bg-white/25"
-              onClick={(e) => {
-                e.stopPropagation();
-                zoomReset();
-              }}
-              aria-label="Yakınlaştırmayı sıfırla"
-            >
-              {Math.round(zoom * 100)}%
-            </button>
-            <button
-              type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-lg text-white transition hover:bg-white/25"
-              onClick={(e) => {
-                e.stopPropagation();
-                zoomIn();
-              }}
-              aria-label="Yakınlaştır"
-            >
-              +
-            </button>
-          </div>
-
-          {hasMultiple ? (
-            <>
-              <button
-                type="button"
-                className="absolute left-2 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 sm:left-4"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  goPrev();
-                }}
-                aria-label="Önceki görsel"
-              >
-                <span className="text-lg" aria-hidden>
-                  ‹
-                </span>
-              </button>
-              <button
-                type="button"
-                className="absolute right-2 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 sm:right-4"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  goNext();
-                }}
-                aria-label="Sonraki görsel"
-              >
-                <span className="text-lg" aria-hidden>
-                  ›
-                </span>
-              </button>
-            </>
-          ) : null}
-
-          <div
-            className="absolute inset-3 flex items-center justify-center sm:inset-4 sm:pt-2"
-            onWheel={onLightboxWheel}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              className={`relative h-full min-h-0 w-full ${zoom > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
-            >
-              <Image
-                src={list[active]}
-                alt={alt}
-                fill
-                unoptimized
-                draggable={false}
-                className="object-contain object-center transition-transform duration-75 ease-out"
-                style={{
-                  transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-                  transformOrigin: "center center",
-                }}
-                sizes="100vw"
-                priority
-              />
-            </div>
-          </div>
-
-          {hasMultiple ? (
-            <p className="pointer-events-none absolute bottom-4 left-0 right-0 z-20 text-center text-xs text-white/70">
-              {active + 1} / {list.length}
+          <div className="flex items-center justify-between border-b border-zinc-200 px-3 py-2">
+            <p className="text-sm font-extrabold text-zinc-900">
+              {list.length} fotoğraf
             </p>
+            <button
+              type="button"
+              className="rounded-full px-3 py-1.5 text-sm font-bold text-zinc-800 hover:bg-zinc-100"
+              onClick={() => {
+                setFocusSrc(null);
+                setLightbox(false);
+              }}
+            >
+              Kapat
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto bg-zinc-100">
+            {list.map((src, index) => (
+              <button
+                key={`${src}-${index}`}
+                type="button"
+                id={index === active ? "listing-photo-active" : undefined}
+                className="relative mb-1.5 block aspect-[4/3] w-full border-0 bg-white p-0 text-left"
+                onClick={() => setFocusSrc(src)}
+              >
+                <Image
+                  src={src}
+                  alt={alt}
+                  fill
+                  unoptimized
+                  draggable={false}
+                  className="object-cover object-center"
+                  sizes="100vw"
+                />
+                <ListingWatermark />
+              </button>
+            ))}
+          </div>
+          {focusSrc ? (
+            <div className="absolute inset-0 z-10 flex flex-col bg-black">
+              <div className="flex items-center px-2 py-2">
+                <button
+                  type="button"
+                  className="rounded-full px-3 py-1.5 text-sm font-bold text-white hover:bg-white/10"
+                  onClick={() => setFocusSrc(null)}
+                >
+                  Geri
+                </button>
+              </div>
+              <div className="relative min-h-0 flex-1">
+                <Image
+                  src={focusSrc}
+                  alt={alt}
+                  fill
+                  unoptimized
+                  draggable={false}
+                  className="object-contain object-center"
+                  sizes="100vw"
+                />
+                <ListingWatermark />
+              </div>
+            </div>
           ) : null}
         </div>
       ) : null}

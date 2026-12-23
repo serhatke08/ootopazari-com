@@ -444,7 +444,7 @@ export function listingConversationStatus(
 }
 
 const LISTING_SUMMARY_SELECT =
-  "id,title,image_url,listing_number,moderation_status,activation_status,activated_at,created_at";
+  "id,title,image_url,listing_number,moderation_status,activation_status,activated_at,created_at,live_until";
 const LISTING_SUMMARY_CHUNK = 80;
 
 const LISTING_SUMMARY_SELECT_LEGACY =
@@ -470,7 +470,7 @@ async function fetchListingSummaryRows(
     data = (primary.data ?? null) as ListingMessageSummary[] | null;
     error = primary.error;
 
-    if (error && /activation_status|activated_at/i.test(error.message)) {
+    if (error && /activation_status|activated_at|live_until/i.test(error.message)) {
       const legacy = await supabase
         .from("listings")
         .select(LISTING_SUMMARY_SELECT_LEGACY)

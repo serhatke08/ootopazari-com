@@ -67,7 +67,9 @@ export function FeatureBoostPackagesDialog({
           >
             <div className="min-w-0">
               <p className="text-sm font-semibold">{pack.label}</p>
-              <p className="text-[11px] text-black/55">{pack.subtitle}</p>
+              {pack.subtitle ? (
+                <p className="text-[11px] text-black/55">{pack.subtitle}</p>
+              ) : null}
             </div>
             <p className="shrink-0 text-sm font-bold tabular-nums text-black">
               {pack.priceLabel}

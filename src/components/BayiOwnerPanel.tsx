@@ -155,6 +155,7 @@ export function BayiOwnerPanel({
                 dealerType={dealerType}
                 listings={listings}
                 quota={quota}
+                onOpenStore={() => setActiveTab("store")}
               />
             ) : null}
             {activeTab === "messages" ? (

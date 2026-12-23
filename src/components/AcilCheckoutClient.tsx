@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ListingLiveWindowNote } from "@/components/ListingLiveWindowNote";
 import { ACIL_PACKS } from "@/lib/listing-acil";
 import { formatTryPrice } from "@/lib/listing-feature-boost";
 
@@ -91,6 +92,7 @@ export function AcilCheckoutClient({
           >
             <span className="text-sm font-semibold text-zinc-900">
               {p.label} Acil
+              <ListingLiveWindowNote acil />
             </span>
             <span className="text-sm font-extrabold text-orange-700">
               {formatTryPrice(p.priceTry)}

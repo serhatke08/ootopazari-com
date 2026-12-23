@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MissingEnv } from "@/components/MissingEnv";
-import { fetchCategories } from "@/lib/listings-data";
+import { fetchCategories, fetchCities } from "@/lib/listings-data";
+import { DealerStockCreateForm } from "@/components/bayi/DealerStockCreateForm";
 import { CreateListingFlow } from "@/components/ilan-ver/CreateListingFlow";
 import { expireDueListings, fetchListingQuota } from "@/lib/listing-quota";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
@@ -42,8 +43,9 @@ export default async function IlanVerPage({ searchParams }: PageProps) {
   await expireDueListings(supabase, { userId: user.id });
 
   const quotaClient = createSupabaseServiceClient() ?? supabase;
-  const [categories, profileRes, quota] = await Promise.all([
+  const [categories, cities, profileRes, quota] = await Promise.all([
     fetchCategories(supabase),
+    fetchCities(supabase),
     supabase
       .from("profiles")
       .select("id,full_name,username,phone,country_id")
@@ -78,7 +80,27 @@ export default async function IlanVerPage({ searchParams }: PageProps) {
   );
   const sp = await searchParams;
   const dealerRaw = Array.isArray(sp.dealer) ? sp.dealer[0] : sp.dealer;
+  const stockDealer =
+    dealerRaw === "kiralama" ||
+    dealerRaw === "parcaci" ||
+    dealerRaw === "lastik" ||
+    dealerRaw === "aksesuar"
+      ? dealerRaw
+      : null;
   const dealerType = dealerRaw === "galeri" ? "galeri" : null;
+  if (stockDealer) {
+    return (
+      <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
+        <DealerStockCreateForm
+          dealerType={stockDealer}
+          cities={cities
+            .filter((city) => city.id && city.name)
+            .map((city) => ({ id: String(city.id), name: String(city.name) }))}
+          quota={quota}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">

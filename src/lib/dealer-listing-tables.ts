@@ -83,6 +83,40 @@ export function getDealerDefaultTab(dealerType: DealerType): string {
 /**
  * Owner panel için ürün ekleme butonu metni
  */
+export type DealerStockKind = "vehicle" | "rental" | "part" | "prices" | "store";
+
+/** Uygulamadaki bayi işi: galeri araç, kiralama filo, parça ürün, expertiz fiyat, servis dükkan. */
+export function dealerStockKind(dealerType: DealerType): DealerStockKind {
+  switch (dealerType) {
+    case "galeri":
+      return "vehicle";
+    case "kiralama":
+      return "rental";
+    case "parcaci":
+    case "lastik":
+    case "aksesuar":
+      return "part";
+    case "expertiz":
+      return "prices";
+    default:
+      return "store";
+  }
+}
+
+/** Stok ekleme adresi. Fiyat ve dükkan kartı panelin kendi sekmesinde kalır. */
+export function dealerCreateHref(dealerType: DealerType): string | null {
+  switch (dealerStockKind(dealerType)) {
+    case "vehicle":
+      return "/ilan-ver?dealer=galeri";
+    case "rental":
+      return "/ilan-ver?dealer=kiralama";
+    case "part":
+      return `/ilan-ver?dealer=${dealerType}`;
+    default:
+      return null;
+  }
+}
+
 export function getAddProductButtonText(dealerType: DealerType): string {
   switch (dealerType) {
     case "kiralama":

@@ -1,6 +1,8 @@
 "use client";
 
-import { FEATURE_BOOST_PACKS, formatTryPrice } from "@/lib/listing-feature-boost";
+import { FeatureBoostPriceTag } from "@/components/FeatureBoostPriceTag";
+import { ListingLiveWindowNote } from "@/components/ListingLiveWindowNote";
+import { FEATURE_BOOST_PACKS } from "@/lib/listing-feature-boost";
 
 type Pack = (typeof FEATURE_BOOST_PACKS)[number];
 
@@ -44,12 +46,11 @@ export function FeatureBoostPackPicker({
                 Popüler
               </span>
             ) : null}
-            <span className="text-base font-black text-zinc-950 sm:text-lg">
+            <span className="text-sm font-black leading-tight text-zinc-950 sm:text-base">
               {pack.label}
             </span>
-            <span className="mt-1.5 text-sm font-black tabular-nums text-zinc-950 sm:text-xl">
-              {formatTryPrice(pack.fallbackPriceTry)}
-            </span>
+            <ListingLiveWindowNote packDays={pack.days} />
+            <FeatureBoostPriceTag days={pack.days} saleTry={pack.fallbackPriceTry} />
             {listingCount > 1 ? (
               <span className="mt-0.5 text-[10px] text-zinc-500">/ ilan</span>
             ) : null}

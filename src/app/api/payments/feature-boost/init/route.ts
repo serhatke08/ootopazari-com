@@ -177,7 +177,7 @@ export async function POST(req: Request) {
   const unitPriceKurus = Math.round(pack.fallbackPriceTry * 100);
   const paymentAmountKurus = unitPriceKurus * validated.length;
   const basket = validated.map((listing) => [
-    `İlan öne çıkarma · ${pack.label} · #${listing.listingNumber}`,
+    `${pack.label} · #${listing.listingNumber}`,
     pack.fallbackPriceTry.toFixed(2),
     1,
   ]) as [string, string, number][];

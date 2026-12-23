@@ -9,6 +9,7 @@ export const YEARLY_FREE_LISTING_QUOTA = 1;
 export const GALERI_FREE_YEARLY_LISTING_QUOTA = 5;
 export const FREE_LISTING_WINDOW_DAYS = 365;
 export const LISTING_ACTIVE_DAYS = 30;
+/** Paket yayın süresi sunucuda: 3→35, 7/10→40, 15/30 ve acil→45. 1 gün 30 kalır. */
 /** Ücretsiz hak bitince yeni ilan pasife düşer; aktifleştirme ücreti (TRY). */
 export const PAID_LISTING_ACTIVATION_FEE_TRY = 200;
 export const ACTIVATION_STATUS_ACTIVE = "active";
@@ -102,10 +103,20 @@ export function listingActiveCutoffIso(now = Date.now()): string {
   return new Date(now - LISTING_ACTIVE_DAYS * MS_DAY).toISOString();
 }
 
+export function listingLiveUntil(listing: { live_until?: unknown }): Date | null {
+  const raw = listing.live_until;
+  if (raw == null || raw === "") return null;
+  const d = new Date(String(raw));
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export function listingIsPastActiveWindow(listing: {
   activated_at?: unknown;
   created_at?: unknown;
+  live_until?: unknown;
 }): boolean {
+  const until = listingLiveUntil(listing);
+  if (until) return until.getTime() < Date.now();
   const at = listingActivatedAt(listing);
   if (!at) return false;
   return at.getTime() < Date.now() - LISTING_ACTIVE_DAYS * MS_DAY;
@@ -436,7 +447,7 @@ async function selectApprovedOlderThanWindow(
 ): Promise<ExpireRow[]> {
   const cutoff = listingActiveCutoffIso();
   const selectWithActivated =
-    "id,user_id,listing_number,activated_at,created_at";
+    "id,user_id,listing_number,activated_at,created_at,live_until";
   const selectPlain = "id,user_id,listing_number,created_at";
 
   const run = async (cols: string) => {
@@ -453,7 +464,7 @@ async function selectApprovedOlderThanWindow(
 
   const first = await run(selectWithActivated);
   if (!first.error) return (first.data ?? []) as ExpireRow[];
-  if (!/activated_at/i.test(first.error.message)) {
+  if (!/activated_at|live_until/i.test(first.error.message)) {
     console.warn("expireDueListings select:", first.error.message);
     return [];
   }
@@ -510,7 +521,7 @@ export async function expireDueListings(
       moderation_status: "expired",
       expired_at: now,
       updated_at: now,
-      suspension_reason: "İlan süresi (30 gün) doldu.",
+      suspension_reason: "İlan yayın süresi doldu.",
     })
     .in("id", ids)
     .eq("moderation_status", "approved");
@@ -521,7 +532,7 @@ export async function expireDueListings(
       .update({
         moderation_status: "expired",
         updated_at: now,
-        suspension_reason: "İlan süresi (30 gün) doldu.",
+        suspension_reason: "İlan yayın süresi doldu.",
       })
       .in("id", ids)
       .eq("moderation_status", "approved");
@@ -542,8 +553,8 @@ export async function expireDueListings(
         title: "İlanınız pasife alındı",
         body:
           num !== ""
-            ? `İlan no #${num} 30 günlük yayını doldurduğu için pasife alındı. ${grace} içinde tekrar aktif etmezseniz hesabınızdan kaldırılır.`
-            : `İlanınız 30 günlük yayını doldurduğu için pasife alındı. ${grace} içinde tekrar aktif etmezseniz hesabınızdan kaldırılır.`,
+            ? `İlan no #${num} yayın süresi dolduğu için pasife alındı. ${grace} içinde tekrar aktif etmezseniz hesabınızdan kaldırılır.`
+            : `İlanınızın yayın süresi dolduğu için pasife alındı. ${grace} içinde tekrar aktif etmezseniz hesabınızdan kaldırılır.`,
         listing_id: r.id,
       };
     })

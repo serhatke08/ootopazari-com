@@ -194,6 +194,7 @@ export async function fetchHomeListingsFeed(
       minKm: filters.minKm,
       maxKm: filters.maxKm,
       q: filters.q,
+      brandOnly: filters.brandOnly,
       bodyType: filters.bodyType,
       vehicleEnginePackageId: filters.vehicleEnginePackageId,
       vehicleEnginePackageIds: filters.vehicleEnginePackageIds,

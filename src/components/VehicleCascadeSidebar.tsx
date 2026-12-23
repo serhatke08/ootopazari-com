@@ -29,6 +29,8 @@ import {
   fetchBodyStylesForModel,
   fetchEnginesForBodyStyle,
   fetchPackagesForEngine,
+  isPlaceholderHierarchyEngineName,
+  isPlaceholderHierarchyPackageName,
 } from "@/lib/vehicle-hierarchy";
 
 function label(text: string, compact?: boolean) {
@@ -214,6 +216,10 @@ function VehicleCascadeSidebarInner({
       if (!categoryId) return [];
       return categorySlots.filter((slot) => slot.id === categoryId);
     }
+    // Sayım boş dönerse (istek düştü) kategoriyi yok sayma.
+    if (categoryCounts.size === 0 && categorySlots.length > 0) {
+      return categorySlots;
+    }
     return categorySlots.filter(
       (slot) =>
         slot.id === categoryId || (categoryCounts.get(slot.id) ?? 0) > 0
@@ -290,10 +296,13 @@ function VehicleCascadeSidebarInner({
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const m = await fetchApprovedListingCountsByField(
+      let m = await fetchApprovedListingCountsByField(
         supabase,
         "category_id"
       );
+      if (m.size === 0) {
+        m = await fetchApprovedListingCountsByField(supabase, "category_id");
+      }
       if (!cancelled) {
         setCategoryCounts(m);
         setCategoryCountsReady(true);
@@ -500,7 +509,10 @@ function VehicleCascadeSidebarInner({
       const list = await fetchEnginesForBodyStyle(supabase, requestedBody);
       if (cancelled) return;
       if (bodyStyleIdRef.current !== requestedBody) return;
-      setEngines(list);
+      const visible = list.filter(
+        (row) => !isPlaceholderHierarchyEngineName(row.name)
+      );
+      setEngines(visible);
       setLoadingEngines(false);
     })();
     return () => {
@@ -522,7 +534,10 @@ function VehicleCascadeSidebarInner({
       const list = await fetchPackagesForEngine(supabase, requestedEngine);
       if (cancelled) return;
       if (engineIdRef.current !== requestedEngine) return;
-      setPackages(list);
+      const onlyFiller =
+        list.length > 0 &&
+        list.every((row) => isPlaceholderHierarchyPackageName(row.name));
+      setPackages(onlyFiller ? [] : list);
       setLoadingPackages(false);
     })();
     return () => {
@@ -883,9 +898,11 @@ function VehicleCascadeSidebarInner({
           </>
         ) : (
           <p className="text-xs text-zinc-500">
-            {categoryCountsReady
-              ? "Yayında ilanı olan kategori yok."
-              : "Kategori listesi boş (Supabase `categories` tablosu)."}
+            {categorySlots.length === 0
+              ? "Kategoriler yüklenemedi. Sayfayı yenile."
+              : categoryCountsReady
+                ? "Yayında ilanı olan kategori yok."
+                : "Kategori listesi boş (Supabase `categories` tablosu)."}
           </p>
         )
       ) : !categoryId ? (

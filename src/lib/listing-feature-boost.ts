@@ -7,43 +7,43 @@ export const FEATURE_BOOST_PACKS = [
   {
     productId: "feature_boost_one_time",
     days: 1,
-    label: "1 gün",
-    subtitle: "Hemen + 24 saat sonra bir kez daha",
-    fallbackPriceTry: 29.99,
+    label: "1 gün öne çıkarma",
+    subtitle: "",
+    fallbackPriceTry: 30,
   },
   {
     productId: "feature_boost_3d_24h",
     days: 3,
-    label: "3 gün",
-    subtitle: "Günde 24 saat öne çıkar",
+    label: "3 gün öne çıkarma",
+    subtitle: "",
     fallbackPriceTry: 79.99,
   },
   {
     productId: "feature_boost_7d_24h",
     days: 7,
-    label: "7 gün",
-    subtitle: "Günde 24 saat öne çıkar",
+    label: "7 gün öne çıkarma",
+    subtitle: "",
     fallbackPriceTry: 149.99,
   },
   {
     productId: "feature_boost_10d_24h",
     days: 10,
-    label: "10 gün",
-    subtitle: "Günde 24 saat öne çıkar",
+    label: "10 gün öne çıkarma",
+    subtitle: "",
     fallbackPriceTry: 199.99,
   },
   {
     productId: "feature_boost_15d_24h",
     days: 15,
-    label: "15 gün",
-    subtitle: "Günde 24 saat öne çıkar",
+    label: "15 gün öne çıkarma",
+    subtitle: "",
     fallbackPriceTry: 279,
   },
   {
     productId: "feature_boost_30d_24h",
     days: 30,
-    label: "30 gün",
-    subtitle: "Günde 24 saat öne çıkar",
+    label: "30 gün öne çıkarma",
+    subtitle: "",
     fallbackPriceTry: 399,
   },
 ] as const;
@@ -354,6 +354,19 @@ export function featureBoostOwnerStatusCopy(
         tone: "zinc",
       };
   }
+}
+
+/** Karşılaştırma fiyatı: 1 günlük 30 TL × gün. Ödenen tutar bu değil. */
+export const FEATURE_BOOST_UNIT_LIST_TRY = 30;
+
+export function featureBoostListPriceTry(days: number): number {
+  return Math.max(1, days) * FEATURE_BOOST_UNIT_LIST_TRY;
+}
+
+export function featureBoostKazancPercent(days: number, saleTry: number): number | null {
+  const list = featureBoostListPriceTry(days);
+  if (days <= 1 || saleTry <= 0 || list <= saleTry) return null;
+  return Math.round(((list - saleTry) / list) * 100);
 }
 
 export function formatTryPrice(amount: number): string {

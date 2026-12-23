@@ -191,10 +191,25 @@ export function buildVehicleModelText(opts: {
   if (opts.customModelMode) {
     return opts.customModelText.trim();
   }
-  return [opts.modelName, opts.engineName, opts.packageName]
-    .map((s) => s?.trim())
-    .filter(Boolean)
-    .join(" ");
+  const model = opts.modelName?.trim() ?? "";
+  const engine = opts.engineName?.trim() ?? "";
+  const pack = opts.packageName?.trim() ?? "";
+  const parts: string[] = [];
+  if (model) parts.push(model);
+  if (engine && pack) {
+    const packageLower = pack.toLocaleLowerCase("tr");
+    const engineLower = engine.toLocaleLowerCase("tr");
+    if (packageLower.startsWith(engineLower) || packageLower.includes(engineLower)) {
+      parts.push(pack);
+    } else {
+      parts.push(engine, pack);
+    }
+  } else if (engine) {
+    parts.push(engine);
+  } else if (pack) {
+    parts.push(pack);
+  }
+  return parts.join(" ").trim();
 }
 
 const DURUM_TO_DB: Record<ExpertizDurum, string> = {

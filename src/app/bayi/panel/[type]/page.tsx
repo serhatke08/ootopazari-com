@@ -204,6 +204,7 @@ export default async function BayiPanelPage({ params }: Props) {
     ownProfile?.id
       ? fetchDealerListings(supabase, dealerType, String(ownProfile.id), {
           limit: 40,
+          userId: user.id,
         })
       : Promise.resolve([]),
     fetchListingQuota(quotaClient, user.id),

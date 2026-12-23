@@ -11,6 +11,73 @@ import {
   fetchPackageIdsForEngine,
 } from "@/lib/vehicle-hierarchy";
 
+const BRAND_CATEGORY_RANK = [
+  "otomobil",
+  "suv_pickup",
+  "pickup",
+  "motosiklet",
+  "elektrikli",
+  "panelvan",
+  "tir",
+  "hasarli",
+  "klasik",
+];
+
+function normBrandToken(value: string): string {
+  return value.trim().toLocaleLowerCase("tr").replace(/_/g, " ").replace(/\s+/g, " ");
+}
+
+/** "bmw" yazılınca filtrede o marka seçili gelsin. Açıklamadaki parça adı marka sayılmaz. */
+async function resolveExactBrandSearchSeed(
+  supabase: SupabaseClient,
+  query: string,
+  preferredCategoryId?: string
+): Promise<{ categoryId: string; brandIds: string[] } | null> {
+  const token = query.trim();
+  if (token.length < 2 || token.split(/\s+/).length !== 1) return null;
+  if (/[,()]/.test(token)) return null;
+  const needle = normBrandToken(token);
+  const { data, error } = await supabase
+    .from("vehicle_brands")
+    .select("id, name, code, category_id, categories(code)")
+    .or(`name.ilike.${needle},code.ilike.${needle}`)
+    .limit(30);
+  if (error || !data?.length) return null;
+
+  const exact = data.filter((row) => {
+    const name = normBrandToken(String(row.name ?? ""));
+    const code = normBrandToken(String(row.code ?? ""));
+    return name === needle || code === needle;
+  });
+  if (exact.length === 0) return null;
+
+  const categoryCode = (row: (typeof exact)[number]) => {
+    const nested = row.categories as { code?: string } | { code?: string }[] | null;
+    if (Array.isArray(nested)) return String(nested[0]?.code ?? "");
+    return String(nested?.code ?? "");
+  };
+
+  const preferred = preferredCategoryId?.trim();
+  let chosenCategory = "";
+  if (preferred && exact.some((row) => String(row.category_id ?? "") === preferred)) {
+    chosenCategory = preferred;
+  } else {
+    const ranked = [...exact].sort((a, b) => {
+      const ai = BRAND_CATEGORY_RANK.indexOf(categoryCode(a));
+      const bi = BRAND_CATEGORY_RANK.indexOf(categoryCode(b));
+      return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+    });
+    chosenCategory = String(ranked[0]?.category_id ?? "");
+  }
+  if (!chosenCategory) return null;
+  const brandIds = exact
+    .filter((row) => String(row.category_id ?? "") === chosenCategory)
+    .map((row) => String(row.id ?? ""))
+    .filter(Boolean);
+  if (brandIds.length === 0) return null;
+  return { categoryId: chosenCategory, brandIds };
+}
+
 function parseFilterNum(s: string | undefined): number | undefined {
   if (s == null || s === "") return undefined;
   const n = Number(s);
@@ -152,13 +219,19 @@ export async function resolveHomeListingsFeedFilters(
     if (terms.length > 0) vehicleEngineOtherExcludedModelTerms = terms;
   }
 
+  const brandSeed =
+    q && brandIds.length === 0
+      ? await resolveExactBrandSearchSeed(supabase, q, categoryId)
+      : null;
+
   return {
-    categoryId,
+    categoryId: brandSeed?.categoryId ?? categoryId,
     cityId: cityIds[0],
     cityIds: cityIds.length > 0 ? cityIds : undefined,
     sort: sort === "newest" ? undefined : sort,
-    vehicleBrandId,
-    vehicleBrandIds,
+    vehicleBrandId: brandSeed?.brandIds[0] ?? vehicleBrandId,
+    vehicleBrandIds: brandSeed ? brandSeed.brandIds : vehicleBrandIds,
+    brandOnly: Boolean(brandSeed),
     vehicleModels: vehicleModels.length > 0 ? vehicleModels : undefined,
     fuelType: get("fuel")?.trim() || undefined,
     transmissionType: get("transmission")?.trim() || undefined,

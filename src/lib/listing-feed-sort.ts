@@ -156,8 +156,10 @@ function listingActivatedAt(listing: FeedSortListingRow): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** 30 günlük yayın penceresi doldu mu (mobil ListingRightsService ile aynı). */
+/** Yayın penceresi doldu mu. Paketli ilanda live_until (45 gün), yoksa 30 gün. */
 export function listingIsPastActiveWindow(listing: FeedSortListingRow): boolean {
+  const until = parseDate(listing.live_until);
+  if (until) return until.getTime() < Date.now();
   const at = listingActivatedAt(listing);
   if (!at) return false;
   return at.getTime() < Date.now() - LISTING_ACTIVE_MS;

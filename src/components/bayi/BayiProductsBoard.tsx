@@ -1,6 +1,11 @@
 import Link from "next/link";
 import type { DealerType } from "@/lib/bayi-types";
-import { getAddProductButtonText } from "@/lib/dealer-listing-tables";
+import {
+  dealerCreateHref,
+  dealerStockKind,
+  getAddProductButtonText,
+} from "@/lib/dealer-listing-tables";
+import { ExpertizPriceEditor } from "@/components/bayi/ExpertizPriceEditor";
 import { dealerTheme } from "@/lib/dealer-theme";
 import type { ListingQuotaSnapshot } from "@/lib/listing-quota";
 import { PAID_LISTING_ACTIVATION_FEE_TRY } from "@/lib/listing-quota";
@@ -17,11 +22,19 @@ type Props = {
   dealerType: DealerType;
   listings: BayiProductRow[];
   quota: ListingQuotaSnapshot | null;
+  onOpenStore?: () => void;
 };
 
-export function BayiProductsBoard({ dealerType, listings, quota }: Props) {
+export function BayiProductsBoard({
+  dealerType,
+  listings,
+  quota,
+  onOpenStore,
+}: Props) {
   const theme = dealerTheme(dealerType);
   const addLabel = getAddProductButtonText(dealerType);
+  const kind = dealerStockKind(dealerType);
+  const createHref = dealerCreateHref(dealerType);
   const galeriQuota =
     dealerType === "galeri" && quota && !quota.unlimited
       ? `${quota.remaining}/${quota.limit} ücretsiz ilan kaldı`
@@ -48,16 +61,35 @@ export function BayiProductsBoard({ dealerType, listings, quota }: Props) {
             </p>
           )}
         </div>
-        <Link
-          href={dealerType === "galeri" ? "/ilan-ver?dealer=galeri" : "/ilan-ver"}
-          className="rounded-xl px-4 py-2.5 text-sm font-black text-white"
-          style={{ backgroundColor: theme.primary }}
-        >
-          {addLabel}
-        </Link>
+        {createHref ? (
+          <Link
+            href={createHref}
+            className="rounded-xl px-4 py-2.5 text-sm font-black text-white"
+            style={{ backgroundColor: theme.primary }}
+          >
+            {addLabel}
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={onOpenStore}
+            className="rounded-xl px-4 py-2.5 text-sm font-black text-white"
+            style={{ backgroundColor: theme.primary }}
+          >
+            {kind === "prices" ? "Mağaza bilgisi" : "Mağazayı düzenle"}
+          </button>
+        )}
       </div>
 
-      {listings.length === 0 ? (
+      {kind === "prices" ? <ExpertizPriceEditor /> : null}
+
+      {kind === "store" ? (
+        <p className="mt-6 text-sm text-zinc-600">
+          Bu bayi araç veya ürün ilanı açmaz. Telefon, adres ve çalışma saati mağaza sekmesinde durur.
+        </p>
+      ) : null}
+
+      {kind === "prices" || kind === "store" ? null : listings.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-6 py-12 text-center">
           <p className="font-semibold text-zinc-800">Henüz kayıt yok</p>
           <p className="mt-1 text-sm text-zinc-500">İlk ilanı ver, vitrin dolsun.</p>

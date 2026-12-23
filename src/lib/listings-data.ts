@@ -63,6 +63,7 @@ export type ListingRow = Record<string, unknown> & {
   sifir_started_at?: string | null;
   sifir_pack_days?: number | null;
   activated_at?: string | null;
+  live_until?: string | null;
   expired_at?: string | null;
   eids_status?: string | null;
   eids_verified_at?: string | null;
@@ -135,6 +136,7 @@ const LISTING_SELECT = [
   "sifir_started_at",
   "sifir_pack_days",
   "activated_at",
+  "live_until",
   "eids_status",
   "eids_verified_at",
   "vehicle_plate",
@@ -145,6 +147,7 @@ const FEED_SORT_SELECT = [
   "id",
   "created_at",
   "activated_at",
+  "live_until",
   "featured_until",
   "featured_started_at",
   "feature_boost_campaign_start_at",
@@ -374,6 +377,8 @@ export type ListingListParams = {
   minKm?: number;
   maxKm?: number;
   q?: string;
+  /** Yazılan kelime birebir markaysa yalnız o marka. Açıklama aranmaz. */
+  brandOnly?: boolean;
   /** Ana sayfa genel akış: aktif acil ilanları hariç tut (Acil satırında gösterilir). */
   excludeActiveAcil?: boolean;
 };
@@ -420,7 +425,7 @@ function turkishSearchTermVariants(term: string): string[] {
 function buildTextSearchOrClause(term: string): string | null {
   const variants = turkishSearchTermVariants(term);
   if (variants.length === 0) return null;
-  const fields = ["title", "description", "vehicle_model", "city_name"] as const;
+  const fields = ["title", "vehicle_model", "city_name"] as const;
   const parts: string[] = [];
   for (const v of variants) {
     const t = `%${escapeIlikePattern(v)}%`;
@@ -598,7 +603,7 @@ function applyListingListFilters(
   if (params.vehiclesOnly) {
     query = query.not("vehicle_year", "is", null);
   }
-  if (params.q?.trim()) {
+  if (!params.brandOnly && params.q?.trim()) {
     const clause = buildTextSearchOrClause(params.q);
     if (clause) query = query.or(clause);
   }
@@ -612,13 +617,20 @@ function applyListingListFilters(
 
 let publicLiveFilterMode: "activated" | "created" = "activated";
 let activationStatusFilterEnabled = true;
+let liveUntilFilterEnabled = true;
 
 function applyApprovedLiveFilter(q: any): any {
   const cutoff = listingActiveCutoffIso();
   const quoted = `"${cutoff}"`;
+  const nowQuoted = `"${new Date().toISOString()}"`;
   let query = q.eq("moderation_status", "approved");
   if (activationStatusFilterEnabled) {
     query = query.eq("activation_status", "active");
+  }
+  if (liveUntilFilterEnabled) {
+    return query.or(
+      `live_until.gt.${nowQuoted},and(live_until.is.null,activated_at.gte.${quoted}),and(live_until.is.null,activated_at.is.null,created_at.gte.${quoted})`
+    );
   }
   if (publicLiveFilterMode === "created") {
     return query.gte("created_at", cutoff);
@@ -629,6 +641,10 @@ function applyApprovedLiveFilter(q: any): any {
 }
 
 function noteApprovedLiveFilterError(message: string): boolean {
+  if (liveUntilFilterEnabled && /live_until/i.test(message)) {
+    liveUntilFilterEnabled = false;
+    return true;
+  }
   if (
     activationStatusFilterEnabled &&
     /activation_status/i.test(message)
@@ -781,6 +797,7 @@ const GALERI_TABLE_SELECT = [
   "feature_boost_pack_days",
   "activation_status",
   "activated_at",
+  "live_until",
 ].join(", ");
 
 async function fetchGaleriMarketTableRows(
@@ -1419,6 +1436,7 @@ const LISTING_OWNER_MINIMAL_SELECT = [
   "featured_started_at",
   "activation_status",
   "activated_at",
+  "live_until",
   "acil_until",
   "acil_started_at",
   "dealer_type_scope",
@@ -1491,6 +1509,7 @@ export async function fetchListingsForUser(
     "featured_started_at",
     "activation_status",
     "activated_at",
+    "live_until",
   ].join(", ");
   try {
     const galeri = await supabase

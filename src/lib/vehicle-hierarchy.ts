@@ -13,6 +13,32 @@ export type EngineOptionRow = IdNameRow & {
   horsepower?: number | null;
 };
 
+function hierarchyLabelKey(value: string | null | undefined): string {
+  return (value ?? "")
+    .trim()
+    .toLocaleLowerCase("tr-TR")
+    .replace(/\s+/g, " ");
+}
+
+/** Dolgu motor: Standart veya model adından üretilen `200 cc`. */
+export function isPlaceholderHierarchyEngineName(
+  name: string | null | undefined
+): boolean {
+  const n = hierarchyLabelKey(name);
+  if (n === "genel" || n === "standart" || n === "standard" || n === "-") {
+    return true;
+  }
+  return /^\d{2,4}\s*cc$/.test(n);
+}
+
+/** Dolgu paket. ABS / Elite gibi gerçek trim bunun dışında. */
+export function isPlaceholderHierarchyPackageName(
+  name: string | null | undefined
+): boolean {
+  const n = hierarchyLabelKey(name);
+  return n === "genel" || n === "standart" || n === "standard" || n === "-";
+}
+
 /** Motosiklet motor seçiminde cc etiketi (ör. `125 cc`). */
 export function engineCapacityCcFromRow(
   engineCapacityCc: number | null | undefined,

@@ -45,7 +45,7 @@ export function StartConversationButton({
       const { data: listingRow } = await supabase
         .from("listings")
         .select(
-          "moderation_status,activation_status,activated_at,created_at,contact_via_message"
+          "moderation_status,activation_status,activated_at,created_at,live_until,contact_via_message"
         )
         .eq("id", listingId)
         .maybeSingle();

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { FeatureBoostListingOption } from "@/lib/feature-boost-listing";
 import { PaymentLegalNotice } from "@/components/PaymentLegalNotice";
+import { FeatureBoostPriceTag } from "@/components/FeatureBoostPriceTag";
 import {
   FEATURE_BOOST_PACKS,
   computeFeatureBoostEndAfterPurchase,
@@ -58,9 +59,12 @@ export function FeatureBoostOrderSummary({
                   : null}
               </p>
             </div>
-            <p className="text-2xl font-black tabular-nums text-zinc-950 sm:text-3xl">
-              {formatTryPrice(totalPrice)}
-            </p>
+            <FeatureBoostPriceTag
+              days={selectedPack.days}
+              saleTry={totalPrice / Math.max(1, selectedListings.length)}
+              quantity={selectedListings.length}
+              align="end"
+            />
           </div>
 
           <ul className="mt-3 max-h-52 space-y-2 overflow-y-auto">

@@ -19,6 +19,7 @@ import {
   composeListingDescription,
   categoryAllowsBodyExpertiz,
   expertizPanelsToJson,
+  buildVehicleModelText,
   formatContactPhone,
   isValidTrMobile10,
   isVehicleCategoryCode,
@@ -100,6 +101,7 @@ import {
   type PublishedListingPreview,
 } from "@/components/ilan-ver/PublishSuccessOverlay";
 import { FeatureBoostPackPicker } from "@/components/FeatureBoostPackPicker";
+import { ListingLiveWindowNote } from "@/components/ListingLiveWindowNote";
 import {
   brandLogoSrc,
   categoryIconSrc,
@@ -2241,7 +2243,14 @@ export function CreateListingFlow({
       base.country_id = userCountryId?.trim() || TURKEY_COUNTRY_ID;
       if (isVehicle) {
         base.vehicle_brand_id = brandId;
-        base.vehicle_model = modelName || "—";
+        base.vehicle_model =
+          buildVehicleModelText({
+            customModelMode: false,
+            customModelText: "",
+            modelName,
+            engineName,
+            packageName,
+          }) || "—";
         base.vehicle_year = vehicleYear;
         base.vehicle_mileage = parseMileageTry(mileage);
         base.fuel_type = fuelType;
@@ -4056,6 +4065,7 @@ export function CreateListingFlow({
                     <span className="text-base font-black text-zinc-950 sm:text-lg">
                       {p.label}
                     </span>
+                    <ListingLiveWindowNote acil />
                     <span className="mt-1.5 text-sm font-black tabular-nums text-orange-700 sm:text-xl">
                       {formatTryPrice(p.priceTry)}
                     </span>

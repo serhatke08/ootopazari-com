@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MissingEnv } from "@/components/MissingEnv";
+import { fetchCategories } from "@/lib/listings-data";
+import { ListingFilters } from "@/components/ListingFilters";
 import { fetchHomeListingsFeed } from "@/lib/home-listings-feed";
 import { HOME_LISTINGS_PAGE_SIZE } from "@/lib/home-listings-feed-types";
 import { resolveHomeListingsFeedFilters } from "@/lib/home-listings-feed-filters";
@@ -50,7 +52,10 @@ export default async function AraPage({
   }
 
   const supabase = await createSupabaseServerClient();
-  const filters = await resolveHomeListingsFeedFilters(supabase, get);
+  const [filters, categories] = await Promise.all([
+    resolveHomeListingsFeedFilters(supabase, get),
+    fetchCategories(supabase),
+  ]);
   const feed = q
     ? await fetchHomeListingsFeed(
         supabase,
@@ -85,6 +90,12 @@ export default async function AraPage({
         >
           Ara
         </button>
+        <ListingFilters
+          categories={categories}
+          applied={filters}
+          basePath="/ara"
+          extraParams={q ? { q } : undefined}
+        />
       </form>
 
       <div className="mt-5">

@@ -17,6 +17,10 @@ import {
   firstBayiPhotoPath,
 } from "./bayi-photos";
 import { createSupabaseServiceClient } from "./supabase/service";
+import {
+  isListingActivationPassive,
+  listingIsPastActiveWindow,
+} from "./listing-quota";
 
 function withSignedDealerPhotos(
   supabase: SupabaseClient,
@@ -471,12 +475,21 @@ export async function fetchDealerListings(
   } else if (tableName) {
     loads.push(load(tableName, { column: "dealer_id", value: dealerId }));
   }
-  if (ownerId && dealerType === "galeri") {
+  if (
+    ownerId &&
+    (dealerType === "galeri" ||
+      dealerType === "kiralama" ||
+      dealerType === "parcaci" ||
+      dealerType === "lastik" ||
+      dealerType === "aksesuar")
+  ) {
     loads.push(load("listings", { column: "user_id", value: ownerId }));
   }
   await Promise.all(loads);
 
-  const rows = [...byId.values()];
+  const rows = [...byId.values()].filter((row) =>
+    keepDealerStorefrontRow(row, dealerType)
+  );
   if (dealerType === "galeri") {
     return rows.filter((row) => {
       const table = String(row._storage_table ?? "");
@@ -490,7 +503,39 @@ export async function fetchDealerListings(
       return table === "kiralik_listings" || row.rental_only === true;
     });
   }
+  if (
+    dealerType === "parcaci" ||
+    dealerType === "lastik" ||
+    dealerType === "aksesuar"
+  ) {
+    return rows.filter((row) => {
+      const table = String(row._storage_table ?? "");
+      const scope = String(row.dealer_type_scope ?? "");
+      return (
+        table === "parcaci_listings" ||
+        scope === "parcaci" ||
+        scope === "lastik" ||
+        scope === "aksesuar"
+      );
+    });
+  }
   return rows;
+}
+
+/** Pasif ilan hiçbir bayi vitrininde yok. Kiralama 30 gün penceresine takılmaz. */
+function keepDealerStorefrontRow(
+  row: Record<string, unknown>,
+  dealerType: DealerType
+): boolean {
+  const listing = row as {
+    activation_status?: unknown;
+    activated_at?: unknown;
+    created_at?: unknown;
+    live_until?: unknown;
+  };
+  if (isListingActivationPassive(listing)) return false;
+  if (dealerType === "kiralama") return true;
+  return !listingIsPastActiveWindow(listing);
 }
 
 /**

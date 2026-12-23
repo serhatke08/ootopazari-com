@@ -52,6 +52,8 @@ export type HomeListingsFeedFilters = {
   minKm?: number;
   maxKm?: number;
   q?: string;
+  /** Arama birebir marka adıysa metin yerine marka kimliği kullanılır. */
+  brandOnly?: boolean;
   vehicleModel?: string;
   bodyType?: string;
   vehicleEnginePackageId?: string;
