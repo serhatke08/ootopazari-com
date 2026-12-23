@@ -53,10 +53,10 @@ export function ListingCoverImage({
   onLoaded,
 }: Props) {
   const candidates = useMemo(() => {
-    const all = listingCoverCandidateUrls(env, imageUrl, listingId);
+    const all = listingCoverCandidateUrls(env, imageUrl);
     if (fastPath && all.length > 0) return [all[0]!];
     return all;
-  }, [env, imageUrl, listingId, fastPath]);
+  }, [env, imageUrl, fastPath]);
   const [index, setIndex] = useState(0);
   const [useNative, setUseNative] = useState(false);
   const [loaded, setLoaded] = useState(false);

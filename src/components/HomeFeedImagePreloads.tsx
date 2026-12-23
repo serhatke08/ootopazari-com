@@ -11,7 +11,7 @@ function coverUrl(
   item: HomeListingCardItem
 ): string | null {
   return (
-    listingCoverCandidateUrls(env, item.listing.image_url, item.listing.id)[0] ??
+    listingCoverCandidateUrls(env, item.listing.image_url)[0] ??
     null
   );
 }

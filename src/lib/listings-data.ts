@@ -303,27 +303,11 @@ export async function fetchVehicleBrands(
     () => {
       let q = supabase
         .from("vehicle_brands")
-        .select("id,name,code,category_id,sort_order,created_at");
-      if (cat) q = q.eq("category_id", cat);
-      return q
-        .order("sort_order", { ascending: true, nullsFirst: false })
-        .order("created_at", { ascending: true });
-    },
-    () => {
-      let q = supabase
-        .from("vehicle_brands")
         .select("id,name,code,category_id,sort_order");
       if (cat) q = q.eq("category_id", cat);
       return q
         .order("sort_order", { ascending: true, nullsFirst: false })
         .order("id", { ascending: true });
-    },
-    () => {
-      let q = supabase
-        .from("vehicle_brands")
-        .select("id,name,code,category_id,created_at");
-      if (cat) q = q.eq("category_id", cat);
-      return q.order("created_at", { ascending: true });
     },
     () => {
       let q = supabase.from("vehicle_brands").select("id,name,code,category_id");
@@ -708,7 +692,7 @@ async function fetchGaleriListingsForHome(
 ): Promise<ListingRow[]> {
   try {
     let q = applyApprovedLiveFilter(
-      supabase.from("galeri_listings").select(LISTING_SELECT)
+      supabase.from("galeri_listings").select("*")
     );
     q = applyListingListFilters(q, filterParams);
     q = applyListingOrder(q, filterParams.sort);
