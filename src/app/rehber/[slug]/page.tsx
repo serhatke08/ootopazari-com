@@ -5,6 +5,7 @@ import {
   getAllSeoGuideSlugs,
   getSeoGuideBySlug,
 } from "@/lib/seo-guides";
+import { SITE_OG_IMAGE } from "@/lib/seo-brand";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: guide.description,
       url: `/rehber/${slug}`,
       type: "article",
+      images: [SITE_OG_IMAGE],
     },
   };
 }

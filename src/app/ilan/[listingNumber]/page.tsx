@@ -32,6 +32,7 @@ import {
 } from "@/lib/listing-seo";
 import { buildListingVehicleJsonLd } from "@/lib/seo-json-ld";
 import { getSiteOrigin } from "@/lib/site-url";
+import { SITE_OG_IMAGE } from "@/lib/seo-brand";
 import { sanitizeUserAvatarUrl } from "@/lib/oauth-avatar";
 import { resolveListingImageUrl } from "@/lib/storage";
 import { FavoriteHeart } from "@/components/FavoriteHeart";
@@ -400,13 +401,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
               alt: title,
             },
           ]
-        : undefined,
+        : [SITE_OG_IMAGE],
     },
     twitter: {
-      card: imageUrl ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title: `${title} | Oto Pazarı`,
       description: metaDescription,
-      images: imageUrl ? [imageUrl] : undefined,
+      images: [imageUrl ?? SITE_OG_IMAGE.url],
     },
     robots:
       detail.access === "suspended_owner" ||

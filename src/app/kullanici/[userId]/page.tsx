@@ -17,6 +17,7 @@ import { fetchListingPublicStatsMap } from "@/lib/listing-stats";
 import { sanitizeUserAvatarUrl } from "@/lib/oauth-avatar";
 import { resolveListingImageUrl } from "@/lib/storage";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { SITE_OG_IMAGE } from "@/lib/seo-brand";
 
 type Props = { params: Promise<{ userId: string }> };
 
@@ -52,6 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             description,
             url: canonicalPath,
             type: "profile",
+            images: [SITE_OG_IMAGE],
           },
         };
       }

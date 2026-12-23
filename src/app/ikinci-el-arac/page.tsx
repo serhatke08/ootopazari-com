@@ -9,7 +9,7 @@ import {
   HOME_LISTINGS_PAGE_SIZE,
 } from "@/lib/home-listings-feed";
 import { getSeoHubBySlug } from "@/lib/seo-hubs";
-import { SITE_DISPLAY_NAME } from "@/lib/seo-brand";
+import { SITE_DISPLAY_NAME, SITE_OG_IMAGE } from "@/lib/seo-brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const hub = getSeoHubBySlug("ikinci-el-arac")!;
@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     description: hub.description,
     url: hub.path,
     type: "website",
+    images: [SITE_OG_IMAGE],
   },
 };
 

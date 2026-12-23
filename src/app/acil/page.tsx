@@ -3,7 +3,7 @@ import { MissingEnv } from "@/components/MissingEnv";
 import { SpecialListingsPageView } from "@/components/SpecialListingsPageView";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { fetchSpecialListingsFeed } from "@/lib/special-listings-feed";
-import { SITE_DISPLAY_NAME } from "@/lib/seo-brand";
+import { SITE_DISPLAY_NAME, SITE_OG_IMAGE } from "@/lib/seo-brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
       "Acil satılık araç ilanları — Oto Pazarı'nda güncel acil vitrin.",
     url: "/acil",
     type: "website",
+    images: [SITE_OG_IMAGE],
   },
 };
 

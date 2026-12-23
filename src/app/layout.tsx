@@ -22,6 +22,7 @@ import {
   SITE_HOME_TITLE,
   SITE_HOME_TWITTER_DESCRIPTION,
   SITE_KEYWORDS,
+  SITE_OG_IMAGE,
 } from "@/lib/seo-brand";
 import { ADSENSE_CLIENT_ID } from "@/lib/adsense";
 
@@ -52,11 +53,13 @@ export const metadata: Metadata = {
     siteName: SITE_DISPLAY_NAME,
     title: SITE_HOME_TITLE,
     description: SITE_HOME_OG_DESCRIPTION,
+    images: [SITE_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_HOME_TITLE,
     description: SITE_HOME_TWITTER_DESCRIPTION,
+    images: [SITE_OG_IMAGE.url],
   },
   robots: {
     index: true,

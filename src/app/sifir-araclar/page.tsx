@@ -5,7 +5,7 @@ import { SpecialListingsPageView } from "@/components/SpecialListingsPageView";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { fetchSpecialListingsFeed } from "@/lib/special-listings-feed";
 import { getSeoHubBySlug } from "@/lib/seo-hubs";
-import { SITE_DISPLAY_NAME } from "@/lib/seo-brand";
+import { SITE_DISPLAY_NAME, SITE_OG_IMAGE } from "@/lib/seo-brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const hub = getSeoHubBySlug("sifir-arac")!;
@@ -19,6 +19,7 @@ export const metadata: Metadata = {
     description: hub.description,
     url: hub.path,
     type: "website",
+    images: [SITE_OG_IMAGE],
   },
 };
 

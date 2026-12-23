@@ -18,6 +18,14 @@ export const SITE_HOME_OG_DESCRIPTION =
 export const SITE_HOME_TWITTER_DESCRIPTION =
   "Türkiye'nin oto pazarı — ikinci el, sıfır, kiralık araç ve parça ilanları.";
 
+/** Paylaşım önizlemesi. og:image yoksa uygulamalar sayfadaki ilk görseli alır. */
+export const SITE_OG_IMAGE = {
+  url: "/og-share.jpg?v=20261224b",
+  width: 1200,
+  height: 630,
+  alt: "Yeni aracın seni bekliyor. otopazarı.com",
+} as const;
+
 /** Ana sayfada görünen kısa tanıtım (H1 altı). */
 export const SITE_HOME_INTRO =
   "İkinci el araç, sıfır araç, kiralık araç ve oto yedek parça ilanlarını tek yerde bulun. Ücretsiz ilan verin, filtreleyin, satıcıyla mesajlaşın.";

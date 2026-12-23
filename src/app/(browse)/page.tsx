@@ -35,6 +35,7 @@ import {
   SITE_HOME_OG_DESCRIPTION,
   SITE_HOME_TITLE,
   SITE_HOME_TWITTER_DESCRIPTION,
+  SITE_OG_IMAGE,
 } from "@/lib/seo-brand";
 
 /** Geçici: ana sayfa hero bölümü (kaldırılmadı, devre dışı). */
@@ -66,11 +67,13 @@ export async function generateMetadata({
       siteName: SITE_DISPLAY_NAME,
       title: SITE_HOME_TITLE,
       description: SITE_HOME_OG_DESCRIPTION,
+      images: [SITE_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: SITE_HOME_TITLE,
       description: SITE_HOME_TWITTER_DESCRIPTION,
+      images: [SITE_OG_IMAGE.url],
     },
   };
 }

@@ -6,7 +6,7 @@ import { SeoHubContent } from "@/components/SeoHubContent";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { fetchPublicParcaciListings } from "@/lib/parcaci-listings";
 import { getSeoHubBySlug } from "@/lib/seo-hubs";
-import { SITE_DISPLAY_NAME } from "@/lib/seo-brand";
+import { SITE_DISPLAY_NAME, SITE_OG_IMAGE } from "@/lib/seo-brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const hub = getSeoHubBySlug("oto-yedek-parca")!;
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
     description: hub.description,
     url: hub.path,
     type: "website",
+    images: [SITE_OG_IMAGE],
   },
 };
 

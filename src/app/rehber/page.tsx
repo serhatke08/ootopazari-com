@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SEO_GUIDE_PAGES } from "@/lib/seo-guides";
+import { SITE_OG_IMAGE } from "@/lib/seo-brand";
 
 export const metadata: Metadata = {
   title: "Rehber — Oto Pazarı ipuçları ve araç ilan rehberleri",
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
       "Araç ilanları, ikinci el alım-satım ve platform kullanımı hakkında rehber içerikler.",
     url: "/rehber",
     type: "website",
+    images: [SITE_OG_IMAGE],
   },
 };
 

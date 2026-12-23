@@ -23,6 +23,7 @@ import { dealerTheme, parseAuthorizedBrands } from "@/lib/dealer-theme";
 import { ListingCard } from "@/components/ListingCard";
 import type { ListingRow } from "@/lib/listings-data";
 import { isPublicDealerProfile } from "@/lib/dealer-public";
+import { SITE_OG_IMAGE } from "@/lib/seo-brand";
 
 type Props = {
   params: Promise<{ type: string; id: string }>;
@@ -57,6 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: dealer.dealer_name,
       description: dealer.description || undefined,
+      images: [SITE_OG_IMAGE],
     },
     alternates: {
       canonical: `/bayi/${dealerType}/${encodeURIComponent(id)}`,
