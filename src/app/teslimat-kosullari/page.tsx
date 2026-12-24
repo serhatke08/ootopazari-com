@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { LegalPageLinks } from "@/components/LegalPageLinks";
 import { MerchantLegalBlock } from "@/components/MerchantLegalBlock";
 import { getMerchantLegalInfo } from "@/lib/merchant-legal";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Teslimat Koşulları",
   description:
     "Oto Pazarı dijital hizmetler için teslimat ve ifa koşulları. Fiziksel kargo yapılmaz.",
+  path: "/teslimat-kosullari",
   robots: { index: false, follow: true },
-  alternates: { canonical: "/teslimat-kosullari" },
-};
+});
 
 export default function TeslimatKosullariPage() {
   const merchant = getMerchantLegalInfo();

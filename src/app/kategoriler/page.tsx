@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { shareMeta } from "@/lib/seo-brand";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MissingEnv } from "@/components/MissingEnv";
@@ -9,11 +9,11 @@ import { categoryIconSrc } from "@/lib/brand-category-icons";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Kategoriler",
   description: "Oto Pazarı araç kategorileri",
-  alternates: { canonical: "/kategoriler" },
-};
+  path: "/kategoriler",
+});
 
 const HIDDEN_CODES = new Set([
   "all",

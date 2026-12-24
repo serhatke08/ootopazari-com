@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Kullanım Koşulları",
   description: "Oto Pazarı kullanım koşulları.",
+  path: "/kullanim-kosullari",
   robots: { index: true, follow: true },
-  alternates: {
-    canonical: "/kullanim-kosullari",
-  },
-};
+});
 
 export default function KullanimKosullariPage() {
   return (

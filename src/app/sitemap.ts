@@ -165,6 +165,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
     entry(`${origin}/acil`, undefined, "hourly", 0.85),
     entry(`${origin}/harita`, undefined, "daily", 0.8),
+    entry(`${origin}/kategoriler`, undefined, "weekly", 0.8),
+    entry(`${origin}/hakkimizda`, undefined, "monthly", 0.5),
+    entry(`${origin}/iletisim`, undefined, "monthly", 0.5),
+    ...DEALER_TYPES.map((dealerType) =>
+      entry(`${origin}/bayi/${dealerType}`, undefined, "daily", 0.85)
+    ),
     entry(`${origin}/rehber`, undefined, "weekly", 0.8),
     ...getAllSeoGuideSlugs().map((slug) =>
       entry(`${origin}/rehber/${slug}`, undefined, "monthly", 0.7)

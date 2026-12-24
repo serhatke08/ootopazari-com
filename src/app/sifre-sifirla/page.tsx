@@ -1,12 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import type { Metadata } from "next";
 import { ResetPasswordForm } from "@/components/ResetPasswordForm";
+import { shareMeta } from "@/lib/seo-brand";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Yeni şifre belirle",
+  description: "Oto Pazarı hesabınız için yeni şifre belirleyin.",
+  path: "/sifre-sifirla",
   robots: { index: false, follow: false },
-};
+});
 
 export default function SifreSifirlaPage() {
   return (

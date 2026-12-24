@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { MissingEnv } from "@/components/MissingEnv";
 import { ListingCard } from "@/components/ListingCard";
@@ -9,23 +8,16 @@ import {
   HOME_LISTINGS_PAGE_SIZE,
 } from "@/lib/home-listings-feed";
 import { getSeoHubBySlug } from "@/lib/seo-hubs";
-import { SITE_DISPLAY_NAME, SITE_OG_IMAGE } from "@/lib/seo-brand";
+import { shareMeta } from "@/lib/seo-brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const hub = getSeoHubBySlug("ikinci-el-arac")!;
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: hub.title,
   description: hub.description,
-  alternates: { canonical: hub.path },
-  openGraph: {
-    title: `${hub.title} | ${SITE_DISPLAY_NAME}`,
-    description: hub.description,
-    url: hub.path,
-    type: "website",
-    images: [SITE_OG_IMAGE],
-  },
-};
+  path: hub.path,
+});
 
 export default async function IkinciElAracPage() {
   const env = tryGetSupabaseEnv();

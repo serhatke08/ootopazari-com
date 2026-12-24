@@ -171,9 +171,12 @@ const LISTING_EDIT_EXTRA = [
   "color",
   "body_type",
   "drive_type",
-  "has_expertise",
+  "cash_only",
+  "credit_card_accepted",
+  "no_bargaining",
   "is_damaged",
   "is_tradeable",
+  "has_expertise",
   "expertiz_panels",
   "vehicle_brand_model_id",
 ] as const;

@@ -13,12 +13,12 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "tr-TR",
     icons: [
       {
-        src: "/menu/pazar.png?v=20260413",
+        src: "/menu/pazar-192.png?v=20261224",
         sizes: "192x192",
         type: "image/png",
       },
       {
-        src: "/menu/pazar.png?v=20260413",
+        src: "/menu/pazar-512.png?v=20261224",
         sizes: "512x512",
         type: "image/png",
       },

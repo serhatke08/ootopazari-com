@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChatThreadClient } from "@/components/messages/ChatThreadClient";
@@ -13,10 +13,12 @@ import {
 } from "@/lib/support-chat-server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Destek",
+  description: "Oto Pazarı destek sohbeti.",
+  path: "/profil/destek",
   robots: { index: false, follow: false },
-};
+});
 
 export default async function ProfilDestekPage() {
   const supabase = await createSupabaseServerClient();

@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { LegalPageLinks } from "@/components/LegalPageLinks";
 import { MerchantLegalBlock } from "@/components/MerchantLegalBlock";
 import { getMerchantLegalInfo } from "@/lib/merchant-legal";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Ön Bilgilendirme Formu",
   description:
     "Oto Pazarı ücretli dijital hizmetler için ön bilgilendirme formu.",
+  path: "/on-bilgilendirme-formu",
   robots: { index: false, follow: true },
-  alternates: { canonical: "/on-bilgilendirme-formu" },
-};
+});
 
 export default function OnBilgilendirmeFormuPage() {
   const m = getMerchantLegalInfo();

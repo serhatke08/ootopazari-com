@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Gizlilik Politikası",
   description: "Oto Pazarı gizlilik ve kişisel veri işleme politikası.",
+  path: "/gizlilik-politikasi",
   robots: { index: true, follow: true },
-  alternates: {
-    canonical: "/gizlilik-politikasi",
-  },
-};
+});
 
 export default function GizlilikPolitikasiPage() {
   return (

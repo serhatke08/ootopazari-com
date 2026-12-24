@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MissingEnv } from "@/components/MissingEnv";
@@ -7,10 +7,12 @@ import { BayiApplicationForm } from "@/components/BayiApplicationForm";
 import { fetchCities } from "@/lib/listings-data";
 import { DEALER_TYPE_LABELS, DEALER_TYPES, type DealerType } from "@/lib/bayi-types";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Bayilik Başvurusu",
+  description: "Oto Pazarı bayilik başvurusu.",
+  path: "/bayilik-basvuru",
   robots: { index: false, follow: false },
-};
+});
 
 type ApplicationRow = {
   id: string;

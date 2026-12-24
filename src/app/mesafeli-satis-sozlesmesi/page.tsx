@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { LegalPageLinks } from "@/components/LegalPageLinks";
 import { MerchantLegalBlock } from "@/components/MerchantLegalBlock";
 import { getMerchantLegalInfo } from "@/lib/merchant-legal";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Mesafeli Satış Sözleşmesi",
   description: "Oto Pazarı dijital hizmetler için mesafeli satış sözleşmesi.",
+  path: "/mesafeli-satis-sozlesmesi",
   robots: { index: false, follow: true },
-  alternates: { canonical: "/mesafeli-satis-sozlesmesi" },
-};
+});
 
 export default function MesafeliSatisSozlesmesiPage() {
   const m = getMerchantLegalInfo();

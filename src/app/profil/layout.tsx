@@ -1,14 +1,16 @@
 import { redirect } from "next/navigation";
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MissingEnv } from "@/components/MissingEnv";
 import { ProfilLayoutBody } from "@/app/profil/ProfilLayoutBody";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Profilim",
+  description: "Oto Pazarı profiliniz.",
+  path: "/profil",
   robots: { index: false, follow: false },
-};
+});
 
 /** Kota her istekte DB'den — router/layout cache bayat hak göstermesin. */
 export const dynamic = "force-dynamic";

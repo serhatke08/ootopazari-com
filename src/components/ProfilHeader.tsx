@@ -8,6 +8,7 @@ import { AdminVerifiedBadge } from "@/components/AdminVerifiedBadge";
 import { ProfileVerificationBadges } from "@/components/ProfileVerificationBadges";
 import { setProfileAvatarUrl } from "@/lib/profile-avatar-db";
 import { AVATARS_BUCKET } from "@/lib/storage";
+import { publicShareUrl } from "@/lib/public-share-url";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -218,7 +219,7 @@ export function ProfilHeader({
   const shareProfile = useCallback(async () => {
     setShareFeedback(null);
     if (typeof window === "undefined") return;
-    const url = new URL(publicProfileHref, window.location.origin).href;
+    const url = publicShareUrl(publicProfileHref);
     const title = `${displayName.trim() || "Profil"} — Oto Pazarı`;
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {

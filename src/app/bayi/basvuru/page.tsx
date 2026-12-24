@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MissingEnv } from "@/components/MissingEnv";
@@ -15,11 +15,12 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Bayi Başvurusu",
   description: "Oto Pazarı'nda bayi olun ve işinizi büyütün",
+  path: "/bayi/basvuru",
   robots: { index: false, follow: false },
-};
+});
 
 export default async function BayiBasvuruPage({ searchParams }: Props) {
   const env = tryGetSupabaseEnv();

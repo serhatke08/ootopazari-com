@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { ConversationsPane } from "@/components/messages/ConversationsPane";
 import { MessagesInboxTitle } from "@/components/messages/MessagesInboxTitle";
 import { fetchAdminProfilesByUserIds } from "@/lib/admin-profile";
@@ -17,10 +17,12 @@ import {
 } from "@/lib/messages";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Mesajlar",
+  description: "Oto Pazarı mesajlarınız.",
+  path: "/mesajlar",
   robots: { index: false, follow: false },
-};
+});
 
 export const dynamic = "force-dynamic";
 

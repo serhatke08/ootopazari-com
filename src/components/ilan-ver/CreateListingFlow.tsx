@@ -363,7 +363,12 @@ export function CreateListingFlow({
   const [warranty, setWarranty] = useState(false);
   const [heavyDamageRecord, setHeavyDamageRecord] = useState(false);
   const [isTradeable, setIsTradeable] = useState(false);
+  const [cashOnly, setCashOnly] = useState(false);
+  const [creditCardAccepted, setCreditCardAccepted] = useState(false);
+  const [noBargaining, setNoBargaining] = useState(false);
   const [plateNationality, setPlateNationality] = useState(PLATE_TR);
+  const [truckBodyScope, setTruckBodyScope] = useState<string | null>(null);
+  const [catalogSection, setCatalogSection] = useState<string | null>(null);
   const [hasExpertise, setHasExpertise] = useState(false);
   const [expertiz, setExpertiz] = useState<
     Partial<Record<PanelKey, ExpertizDurum | "">>
@@ -526,7 +531,12 @@ export function CreateListingFlow({
       warranty,
       heavyDamageRecord,
       isTradeable,
+      cashOnly,
+      creditCardAccepted,
+      noBargaining,
       plateNationality,
+      truckBodyScope,
+      catalogSection,
       hasExpertise,
       expertizPanels: expertiz as Record<string, string>,
       plate,
@@ -581,7 +591,12 @@ export function CreateListingFlow({
     warranty,
     heavyDamageRecord,
     isTradeable,
+    cashOnly,
+    creditCardAccepted,
+    noBargaining,
     plateNationality,
+    truckBodyScope,
+    catalogSection,
     hasExpertise,
     expertiz,
     plate,
@@ -995,7 +1010,10 @@ export function CreateListingFlow({
     setBrands(rows);
   };
 
-  const loadModels = async (bId: string) => {
+  const loadModels = async (
+    bId: string,
+    scopes?: { truck?: string | null; catalog?: string | null }
+  ) => {
     const hier = showsVehicleCatalogWithoutListings(categoryCode)
       ? {
           hierarchical: false as const,
@@ -1004,10 +1022,37 @@ export function CreateListingFlow({
       : await fetchBrandModelsHierarchy(supabase, bId);
     const electricScope = electricBodyScope?.trim().toLowerCase();
     const filterRows = (list: IdNameRow[]) => {
-      if (categoryCode !== "elektrikli" || !electricScope) return list;
-      return list.filter(
-        (m) => String((m as IdNameRow & { body_type?: string }).body_type ?? "").toLowerCase() === electricScope
-      );
+      let next = list;
+      if (categoryCode === "elektrikli" && electricScope) {
+        next = next.filter(
+          (m) =>
+            String((m as IdNameRow & { body_type?: string }).body_type ?? "").toLowerCase() ===
+            electricScope
+        );
+      }
+      const truckScope = scopes?.truck ?? truckBodyScope;
+      const sectionScope = scopes?.catalog ?? catalogSection;
+      if (categoryCode === "tir" && truckScope) {
+        next = next.filter((m) => {
+          const body = String((m as IdNameRow & { body_type?: string }).body_type ?? "")
+            .trim()
+            .toLowerCase();
+          const kind = body === "çekici" ? "cekici" : body;
+          return kind === truckScope;
+        });
+      }
+      if (
+        (categoryCode === "tarim" || categoryCode === "karavan") &&
+        sectionScope
+      ) {
+        next = next.filter(
+          (m) =>
+            String((m as IdNameRow & { body_type?: string }).body_type ?? "")
+              .trim()
+              .toLowerCase() === sectionScope
+        );
+      }
+      return next;
     };
     setHierarchical(hier.hierarchical);
     if (hier.hierarchical) {
@@ -1124,6 +1169,9 @@ export function CreateListingFlow({
       }
       setHeavyDamageRecord(row.is_damaged === true);
       setIsTradeable(row.is_tradeable === true);
+      setCashOnly(row.cash_only === true);
+      setCreditCardAccepted(row.credit_card_accepted === true && row.cash_only !== true);
+      setNoBargaining(row.no_bargaining === true);
       setHasExpertise(row.has_expertise === true);
       const parsed = parseExpertizPanels(row.expertiz_panels);
       if (parsed) {
@@ -1333,11 +1381,17 @@ export function CreateListingFlow({
       await loadBrands(d.categoryId, d.electricBodyScope ?? null);
     }
     if (d.vehicleYear) setVehicleYear(d.vehicleYear);
+    if (d.truckBodyScope) setTruckBodyScope(d.truckBodyScope);
+    if (d.catalogSection) setCatalogSection(d.catalogSection);
     if (d.brandId) {
       setBrandId(d.brandId);
       setBrandName(d.brandName ?? null);
       setBrandCode(d.brandCode ?? null);
       await loadModels(d.brandId);
+    } else if (d.brandName) {
+      setBrandId(null);
+      setBrandName(d.brandName);
+      setBrandCode(null);
     }
     if (d.modelId) {
       setModelId(d.modelId);
@@ -1372,6 +1426,10 @@ export function CreateListingFlow({
     if (d.heavyDamageRecord != null)
       setHeavyDamageRecord(Boolean(d.heavyDamageRecord));
     if (d.isTradeable != null) setIsTradeable(Boolean(d.isTradeable));
+    if (d.cashOnly != null) setCashOnly(Boolean(d.cashOnly));
+    if (d.creditCardAccepted != null)
+      setCreditCardAccepted(Boolean(d.creditCardAccepted) && !d.cashOnly);
+    if (d.noBargaining != null) setNoBargaining(Boolean(d.noBargaining));
     if (d.plateNationality) setPlateNationality(d.plateNationality);
     if (d.hasExpertise != null) setHasExpertise(Boolean(d.hasExpertise));
     if (d.expertizPanels && typeof d.expertizPanels === "object") {
@@ -2063,7 +2121,10 @@ export function CreateListingFlow({
         }
       }
       if (isVehicle) {
-        if (!brandId || (!modelId && !parentId && !childId && !modelName)) {
+        if (
+          (!brandId && !brandName) ||
+          (!modelId && !parentId && !childId && !modelName)
+        ) {
           setErr("Marka ve model seçin.");
           return;
         }
@@ -2114,7 +2175,7 @@ export function CreateListingFlow({
         userDescription: description,
         isVehicle,
         isMotorcycle: categoryCode === "motosiklet",
-        otherBrandNote: null,
+        otherBrandNote: !brandId && brandName ? brandName : null,
         seriModelNote: modelName,
         kasaTipiNote: bodyStyleName,
         motorNote: engineName,
@@ -2260,6 +2321,9 @@ export function CreateListingFlow({
         base.drive_type = driveType;
         base.is_tradeable = isTradeable;
         base.is_damaged = heavyDamageRecord;
+        base.cash_only = cashOnly;
+        base.credit_card_accepted = creditCardAccepted && !cashOnly;
+        base.no_bargaining = noBargaining;
         const hp = Number.parseInt(horsepowerStr.replace(/\D/g, ""), 10);
         if (Number.isFinite(hp) && hp > 0) base.engine_power = hp;
         const cc = Number.parseFloat(
@@ -2952,16 +3016,74 @@ export function CreateListingFlow({
                     setBrandId(b.id);
                     setBrandName(b.name ?? null);
                     setBrandCode(b.code ?? null);
+                    const code = (b.code ?? "").toLowerCase();
+                    let nextTruck = truckBodyScope;
+                    let nextCatalog = catalogSection;
+                    if (categoryCode === "tir") {
+                      nextTruck = code.endsWith("_kamyonet")
+                        ? "kamyonet"
+                        : code.endsWith("_cekici")
+                          ? "cekici"
+                          : code.endsWith("_tir")
+                            ? "tir"
+                            : truckBodyScope;
+                      setTruckBodyScope(nextTruck);
+                    }
+                    if (categoryCode === "tarim" || categoryCode === "karavan") {
+                      const suffixes = [
+                        "motokaravan",
+                        "traktor",
+                        "toprak",
+                        "hasat",
+                        "bitki",
+                        "ekim",
+                        "gubre",
+                        "sulama",
+                        "hayvan",
+                        "tasima",
+                        "cekme",
+                      ];
+                      nextCatalog =
+                        suffixes.find((s) => code.endsWith(`_${s}`)) ??
+                        catalogSection;
+                      setCatalogSection(nextCatalog);
+                    }
                     setModelId(null);
                     setParentId(null);
                     setChildId(null);
-                    await loadModels(b.id);
+                    await loadModels(b.id, {
+                      truck: nextTruck,
+                      catalog: nextCatalog,
+                    });
                     await goNext();
                   }, b.id);
                 }}
               />
             );
           })}
+          <FlowSelectTile
+            compact
+            title="Diğer"
+            selected={!brandId && Boolean(brandName)}
+            disabled={navBusy}
+            onClick={() => {
+              const name = window.prompt("Marka adı", brandName ?? "")?.trim();
+              if (!name) return;
+              void withNavBusy(async () => {
+                setBrandId(null);
+                setBrandName(name);
+                setBrandCode(null);
+                setModelId(null);
+                setParentId(null);
+                setChildId(null);
+                setModelName(null);
+                setFlatModels([]);
+                setParents([]);
+                setChildren([]);
+                await goNext();
+              }, "__other_brand__");
+            }}
+          />
         </div>
       ) : null}
 
@@ -3022,6 +3144,32 @@ export function CreateListingFlow({
               />
             ))
           )}
+          <FlowSelectTile
+            compact
+            title="Diğer"
+            selected={!modelId && !parentId && !childId && Boolean(modelName)}
+            disabled={navBusy}
+            onClick={() => {
+              const name = window.prompt("Model adı", modelName ?? "")?.trim();
+              if (!name) return;
+              void withNavBusy(async () => {
+                setModelId(null);
+                setParentId(null);
+                setChildId(null);
+                setModelName(name);
+                setBodyStyleId(null);
+                setBodyStyleName(null);
+                setEngineId(null);
+                setEngineName(null);
+                setPackageId(null);
+                setPackageName(null);
+                setBodyStyles([]);
+                setEngines([]);
+                setPackages([]);
+                await goNext();
+              }, "__other_model__");
+            }}
+          />
         </div>
       ) : null}
 
@@ -3102,6 +3250,24 @@ export function CreateListingFlow({
               />
             )
           )}
+          <FlowSelectTile
+            compact
+            title="Diğer"
+            selected={!engineId && Boolean(engineName)}
+            disabled={navBusy}
+            onClick={() => {
+              const name = window.prompt("Motor adı", engineName ?? "")?.trim();
+              if (!name) return;
+              void withNavBusy(async () => {
+                setEngineId(null);
+                setEngineName(name);
+                setPackageId(null);
+                setPackageName(null);
+                setPackages([]);
+                await goNext();
+              }, "__other_engine__");
+            }}
+          />
         </div>
       ) : null}
 
@@ -3132,6 +3298,21 @@ export function CreateListingFlow({
               />
             )
           )}
+          <FlowSelectTile
+            compact
+            title="Diğer"
+            selected={!packageId && Boolean(packageName)}
+            disabled={navBusy}
+            onClick={() => {
+              const name = window.prompt("Paket adı", packageName ?? "")?.trim();
+              if (!name) return;
+              void withNavBusy(async () => {
+                setPackageId(null);
+                setPackageName(name);
+                await goNext();
+              }, "__other_package__");
+            }}
+          />
         </div>
       ) : null}
 
@@ -3304,7 +3485,35 @@ export function CreateListingFlow({
                   value: isTradeable,
                   set: setIsTradeable,
                 },
-              ] as const
+                {
+                  key: "cash",
+                  label: "Sadece nakit",
+                  value: cashOnly,
+                  set: (v: boolean) => {
+                    setCashOnly(v);
+                    if (v) setCreditCardAccepted(false);
+                  },
+                },
+                {
+                  key: "card",
+                  label: "Kredi kartı kabul",
+                  value: creditCardAccepted,
+                  set: (v: boolean) => {
+                    if (!cashOnly) setCreditCardAccepted(v);
+                  },
+                },
+                {
+                  key: "bargain",
+                  label: "Pazarlık yok",
+                  value: noBargaining,
+                  set: setNoBargaining,
+                },
+              ] as Array<{
+                key: string;
+                label: string;
+                value: boolean;
+                set: (v: boolean) => void;
+              }>
             ).map((row) => (
               <div
                 key={row.key}

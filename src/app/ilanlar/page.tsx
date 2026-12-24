@@ -1,10 +1,13 @@
 import { redirect } from "next/navigation";
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 
 /** Eski /ilanlar bağlantıları ana sayfaya taşındı; sorgu korunur. */
-export const metadata: Metadata = {
+export const metadata = shareMeta({
+  title: "İlanlar",
+  description: "Oto Pazarı ilan listesi.",
+  path: "/ilanlar",
   robots: { index: false, follow: true },
-};
+});
 
 export default async function IlanlarLegacyRedirect({
   searchParams,

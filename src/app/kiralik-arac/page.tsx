@@ -1,27 +1,19 @@
-import type { Metadata } from "next";
 import { MissingEnv } from "@/components/MissingEnv";
 import { BayiCard } from "@/components/BayiCard";
 import { SeoHubContent } from "@/components/SeoHubContent";
 import { fetchPublicDealers } from "@/lib/bayi-data";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { getSeoHubBySlug } from "@/lib/seo-hubs";
-import { SITE_DISPLAY_NAME, SITE_OG_IMAGE } from "@/lib/seo-brand";
+import { shareMeta } from "@/lib/seo-brand";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const hub = getSeoHubBySlug("kiralik-arac")!;
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: hub.title,
   description: hub.description,
-  alternates: { canonical: hub.path },
-  openGraph: {
-    title: `${hub.title} | ${SITE_DISPLAY_NAME}`,
-    description: hub.description,
-    url: hub.path,
-    type: "website",
-    images: [SITE_OG_IMAGE],
-  },
-};
+  path: hub.path,
+});
 
 export default async function KiralikAracPage() {
   const env = tryGetSupabaseEnv();

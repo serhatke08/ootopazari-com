@@ -855,6 +855,26 @@ async function IlanDetayBody({ listingParam }: { listingParam: string }) {
           ? "Hayır"
           : null
     ),
+    specRow(
+      "Sadece nakit",
+      listing.cash_only === true ? "Evet" : listing.cash_only === false ? "Hayır" : null
+    ),
+    specRow(
+      "Kredi kartı",
+      listing.credit_card_accepted === true
+        ? "Kabul edilir"
+        : listing.credit_card_accepted === false
+          ? "Kabul edilmez"
+          : null
+    ),
+    specRow(
+      "Pazarlık",
+      listing.no_bargaining === true
+        ? "Yok"
+        : listing.no_bargaining === false
+          ? "Var"
+          : null
+    ),
   ]);
 
   const vehicleBreadcrumb = [

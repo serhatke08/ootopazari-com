@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { redirect } from "next/navigation";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -20,10 +21,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const sp = await searchParams;
   const q = (typeof sp.q === "string" ? sp.q : "").trim();
-  return {
-    title: q ? `${q} — Arama` : "Arama",
+  const title = q ? `${q} — Arama` : "Arama";
+  return shareMeta({
+    title,
+    description: q
+      ? `${q} için Oto Pazarı arama sonuçları.`
+      : "Oto Pazarı ilan araması.",
+    path: q ? `/ara?q=${encodeURIComponent(q)}` : "/ara",
     robots: { index: false, follow: true },
-  };
+  });
 }
 
 export default async function AraPage({

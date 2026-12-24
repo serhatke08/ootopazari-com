@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 /** Google SERP site adı, og:site_name ve WebSite şemasında kullanılır. */
 export const SITE_DISPLAY_NAME = "Oto Pazarı";
 
@@ -52,6 +54,41 @@ export const SITE_KEYWORDS = [
   "galeri",
   "ekspertiz",
 ] as const;
+
+/** Sayfa paylaşım kartı: başlık, adres ve görsel o sayfaya ait olur. */
+export function shareMeta(opts: {
+  title: string;
+  description: string;
+  path: string;
+  robots?: Metadata["robots"];
+  ogTitle?: string;
+  type?: "website" | "article" | "profile";
+  imageUrl?: string | null;
+}): Metadata {
+  const ogTitle = opts.ogTitle ?? `${opts.title} | ${SITE_DISPLAY_NAME}`;
+  const image = opts.imageUrl?.trim()
+    ? { url: opts.imageUrl.trim(), alt: opts.title }
+    : SITE_OG_IMAGE;
+  return {
+    title: opts.title,
+    description: opts.description,
+    ...(opts.robots ? { robots: opts.robots } : {}),
+    alternates: { canonical: opts.path },
+    openGraph: {
+      title: ogTitle,
+      description: opts.description,
+      url: opts.path,
+      type: opts.type ?? "website",
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description: opts.description,
+      images: [image.url],
+    },
+  };
+}
 
 /** Google site name: kanonik ana sayfa URL’si (sonda `/`). */
 export function canonicalSiteHomeUrl(siteOrigin: string): string {

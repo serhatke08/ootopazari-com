@@ -1,22 +1,14 @@
 import Link from "next/link";
-import type { Metadata } from "next";
 import { SEO_GUIDE_PAGES } from "@/lib/seo-guides";
-import { SITE_OG_IMAGE } from "@/lib/seo-brand";
+import { shareMeta } from "@/lib/seo-brand";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Rehber — Oto Pazarı ipuçları ve araç ilan rehberleri",
   description:
     "İkinci el araba alım-satım, ücretsiz ilan verme ve sıfır otomobil ilanları hakkında Oto Pazarı rehber yazıları.",
-  alternates: { canonical: "/rehber" },
-  openGraph: {
-    title: "Rehber — Oto Pazarı",
-    description:
-      "Araç ilanları, ikinci el alım-satım ve platform kullanımı hakkında rehber içerikler.",
-    url: "/rehber",
-    type: "website",
-    images: [SITE_OG_IMAGE],
-  },
-};
+  path: "/rehber",
+  ogTitle: "Rehber — Oto Pazarı",
+});
 
 export default function RehberIndexPage() {
   return (

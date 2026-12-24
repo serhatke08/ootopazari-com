@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { HaritaMap } from "./HaritaMap";
+import { shareMeta } from "@/lib/seo-brand";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Harita",
-  description: "Bayi, petrol, yemek ve otel haritası",
-  alternates: { canonical: "/harita" },
-};
+  description: "Oto Pazarı bayi haritası. Galeri, ekspertiz, servis ve diğer bayileri haritada bulun.",
+  path: "/harita",
+});
 
 export default function HaritaPage() {
   return (

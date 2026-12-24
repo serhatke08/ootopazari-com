@@ -5,7 +5,7 @@ import {
   getAllSeoGuideSlugs,
   getSeoGuideBySlug,
 } from "@/lib/seo-guides";
-import { SITE_OG_IMAGE } from "@/lib/seo-brand";
+import { shareMeta } from "@/lib/seo-brand";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -18,18 +18,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const guide = getSeoGuideBySlug(slug);
   if (!guide) return { title: "Rehber bulunamadı" };
 
-  return {
+  return shareMeta({
     title: guide.title,
     description: guide.description,
-    alternates: { canonical: `/rehber/${slug}` },
-    openGraph: {
-      title: guide.title,
-      description: guide.description,
-      url: `/rehber/${slug}`,
-      type: "article",
-      images: [SITE_OG_IMAGE],
-    },
-  };
+    path: `/rehber/${slug}`,
+    ogTitle: guide.title,
+    type: "article",
+  });
 }
 
 export default async function RehberArticlePage({ params }: Props) {

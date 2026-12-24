@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { LegalPageLinks } from "@/components/LegalPageLinks";
 import { getMerchantLegalInfo } from "@/lib/merchant-legal";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "İade ve İptal Politikası",
   description: "Oto Pazarı ücretli dijital hizmetler için iade ve iptal koşulları.",
+  path: "/iade-iptal-politikasi",
   robots: { index: false, follow: true },
-  alternates: { canonical: "/iade-iptal-politikasi" },
-};
+});
 
 export default function IadeIptalPolitikasiPage() {
   const m = getMerchantLegalInfo();

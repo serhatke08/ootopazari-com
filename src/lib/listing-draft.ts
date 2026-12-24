@@ -5,6 +5,8 @@ export type ListingDraftPayload = {
   categoryCode?: string | null;
   categoryName?: string | null;
   electricBodyScope?: string | null;
+  truckBodyScope?: string | null;
+  catalogSection?: string | null;
   vehicleYear?: number | null;
   brandId?: string | null;
   brandName?: string | null;
@@ -27,6 +29,9 @@ export type ListingDraftPayload = {
   hasExpertise?: boolean;
   isDamaged?: boolean;
   isTradeable?: boolean;
+  cashOnly?: boolean;
+  creditCardAccepted?: boolean;
+  noBargaining?: boolean;
   warranty?: boolean;
   heavyDamageRecord?: boolean;
   plateNationality?: string | null;

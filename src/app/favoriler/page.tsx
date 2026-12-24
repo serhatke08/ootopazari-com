@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MissingEnv } from "@/components/MissingEnv";
@@ -25,10 +25,12 @@ import {
   fetchPriceRatingSummariesMap,
 } from "@/lib/listing-price-ratings";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Favorilerim",
+  description: "Oto Pazarı favori ilanlarınız.",
+  path: "/favoriler",
   robots: { index: false, follow: false },
-};
+});
 
 export default async function FavorilerPage({
   searchParams,

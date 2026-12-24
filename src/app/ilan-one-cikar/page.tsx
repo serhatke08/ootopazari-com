@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { FeatureBoostCheckout } from "@/components/FeatureBoostCheckout";
@@ -9,14 +9,12 @@ import { enrichListingRowsCoverImages } from "@/lib/listing-images";
 import { fetchListingsForUser } from "@/lib/listings-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "İlan Öne Çıkarma",
   description:
     "Oto Pazarı ilan öne çıkarma paketleri, fiyatları ve ödeme koşulları.",
-  alternates: {
-    canonical: "/ilan-one-cikar",
-  },
-};
+  path: "/ilan-one-cikar",
+});
 
 type Props = {
   searchParams: Promise<{ listing?: string; pack?: string }>;

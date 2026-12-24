@@ -477,12 +477,6 @@ export function SiteHeaderClient({
             {hasEnv ? (
               <>
                 <Link
-                  href="/harita"
-                  className={`${linkClass} hidden whitespace-nowrap md:inline-flex`}
-                >
-                  Harita
-                </Link>
-                <Link
                   href="/ilan-ver"
                   className="hidden whitespace-nowrap rounded-md bg-zinc-900 px-2.5 py-1.5 text-xs font-extrabold text-[#ffcc00] hover:bg-zinc-800 md:inline-flex lg:px-3 lg:py-2 lg:text-sm"
                 >

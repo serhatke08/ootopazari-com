@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.partridge.otomobile",
+      "sha256_cert_fingerprints": [
+        "39:6D:D8:DD:C0:D1:F0:4D:1B:09:1E:E9:52:28:1A:87:D5:AE:16:77:21:7E:57:FE:CC:BD:04:AD:21:80:88:05",
+        "14:91:A0:C7:A1:1D:57:87:EC:93:AA:9D:6D:81:5A:20:AC:F0:13:47:AC:A5:39:4F:F1:4F:D3:E7:3D:89:47:C4"
+      ]
+    }
+  }
+]

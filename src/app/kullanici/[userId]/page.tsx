@@ -17,7 +17,7 @@ import { fetchListingPublicStatsMap } from "@/lib/listing-stats";
 import { sanitizeUserAvatarUrl } from "@/lib/oauth-avatar";
 import { resolveListingImageUrl } from "@/lib/storage";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { SITE_OG_IMAGE } from "@/lib/seo-brand";
+import { shareMeta } from "@/lib/seo-brand";
 
 type Props = { params: Promise<{ userId: string }> };
 
@@ -41,34 +41,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           : `${display} - Kullanıcı Profili`;
         const description = `${display} kullanıcısının yayındaki araç ilanlarını Oto Pazarı üzerinde inceleyin.`;
         const canonicalPath = `/kullanici/${encodeURIComponent(userId)}`;
-        return {
+        return shareMeta({
           title,
           description,
+          path: canonicalPath,
+          ogTitle: title,
+          type: "profile",
           robots: { index: false, follow: true },
-          alternates: {
-            canonical: canonicalPath,
-          },
-          openGraph: {
-            title,
-            description,
-            url: canonicalPath,
-            type: "profile",
-            images: [SITE_OG_IMAGE],
-          },
-        };
+        });
       }
     } catch {
       /* metadata fallback */
     }
   }
-  return {
+  return shareMeta({
     title: "Kullanıcı Profili",
     description: "Kullanıcının yayındaki ilanları.",
+    path: `/kullanici/${encodeURIComponent(userId)}`,
     robots: { index: false, follow: true },
-    alternates: {
-      canonical: `/kullanici/${encodeURIComponent(userId)}`,
-    },
-  };
+  });
 }
 
 export default async function KullaniciProfilPage({ params }: Props) {

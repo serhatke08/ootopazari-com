@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPageLinks } from "@/components/LegalPageLinks";
 import { getPublicContactInfo } from "@/lib/merchant-legal";
+import { shareMeta } from "@/lib/seo-brand";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Hakkımızda",
   description: "Oto Pazarı hakkında kısa bilgi.",
+  path: "/hakkimizda",
   robots: { index: true, follow: true },
-  alternates: { canonical: "/hakkimizda" },
-};
+});
 
 export default function HakkimizdaPage() {
   const contact = getPublicContactInfo();

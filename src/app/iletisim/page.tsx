@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import { LegalPageLinks } from "@/components/LegalPageLinks";
 import { getPublicContactInfo } from "@/lib/merchant-legal";
+import { shareMeta } from "@/lib/seo-brand";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "İletişim",
   description: "Oto Pazarı destek e-posta iletişimi.",
+  path: "/iletisim",
   robots: { index: true, follow: true },
-  alternates: { canonical: "/iletisim" },
-};
+});
 
 export default function IletisimPage() {
   const contact = getPublicContactInfo();

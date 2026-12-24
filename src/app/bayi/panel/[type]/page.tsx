@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import Link from "next/link";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -39,13 +40,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const dealerType = type as DealerType;
 
   if (!DEALER_TYPES.includes(dealerType)) {
-    return { title: "Bayi Paneli" };
+    return shareMeta({
+      title: "Bayi Paneli",
+      description: "Oto Pazarı bayi paneli.",
+      path: `/bayi/panel/${encodeURIComponent(type)}`,
+      robots: { index: false, follow: false },
+    });
   }
 
-  return {
+  return shareMeta({
     title: `${DEALER_TYPE_LABELS[dealerType]} Bayi Paneli`,
+    description: `${DEALER_TYPE_LABELS[dealerType]} bayi paneli.`,
+    path: `/bayi/panel/${dealerType}`,
     robots: { index: false, follow: false },
-  };
+  });
 }
 
 export default async function BayiPanelPage({ params }: Props) {

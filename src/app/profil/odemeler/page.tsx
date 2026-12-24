@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import {
   PaymentHistoryList,
   PaymentServiceSummaryList,
@@ -9,10 +9,12 @@ import {
 } from "@/lib/payment-history";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Ödeme Geçmişi",
+  description: "Oto Pazarı ödeme geçmişi.",
+  path: "/profil/odemeler",
   robots: { index: false, follow: false },
-};
+});
 
 export default async function ProfilOdemelerPage() {
   const supabase = await createSupabaseServerClient();

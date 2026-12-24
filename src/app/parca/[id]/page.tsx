@@ -9,6 +9,7 @@ import {
   fetchPublicParcaciListingById,
 } from "@/lib/parcaci-listings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { shareMeta } from "@/lib/seo-brand";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -16,11 +17,34 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  return {
-    title: `Parca Ilani ${id}`,
-    description: "Parca ilan detayi, fiyat ve urun durumu bilgileri.",
-    alternates: { canonical: `/parca/${encodeURIComponent(id)}` },
-  };
+  const path = `/parca/${encodeURIComponent(id)}`;
+  const env = tryGetSupabaseEnv();
+  if (env) {
+    try {
+      const supabase = await createSupabaseServerClient();
+      const item = await fetchPublicParcaciListingById(supabase, id);
+      if (item?.title) {
+        const description =
+          item.description?.trim() ||
+          `${item.title} yedek parça ilanı — Oto Pazarı.`;
+        return shareMeta({
+          title: item.title,
+          description,
+          path,
+          ogTitle: `${item.title} | Oto Pazarı`,
+          type: "article",
+          imageUrl: item.imageUrl,
+        });
+      }
+    } catch {
+      /* metadata fallback */
+    }
+  }
+  return shareMeta({
+    title: "Parça İlanı",
+    description: "Oto Pazarı yedek parça ilanı, fiyat ve ürün durumu.",
+    path,
+  });
 }
 
 export default async function ParcaDetailPage({ params }: Props) {

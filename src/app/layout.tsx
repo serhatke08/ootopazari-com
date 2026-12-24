@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import Script from "next/script";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -86,11 +85,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/menu/pazar.png?v=20260413", sizes: "32x32", type: "image/png" },
-      { url: "/menu/pazar.png?v=20260413", sizes: "192x192", type: "image/png" },
+      { url: "/menu/pazar-192.png?v=20261224", sizes: "192x192", type: "image/png" },
+      { url: "/menu/pazar-512.png?v=20261224", sizes: "512x512", type: "image/png" },
     ],
-    shortcut: "/menu/pazar.png?v=20260413",
-    apple: "/menu/pazar.png?v=20260413",
+    shortcut: "/favicon.ico?v=20261224",
+    apple: "/menu/pazar-192.png?v=20261224",
   },
 };
 
@@ -104,28 +103,26 @@ export default function RootLayout({
       <head>
         <link
           rel="icon"
-          href="/menu/pazar.png?v=20260413"
+          href="/menu/pazar-192.png?v=20261224"
           type="image/png"
-          sizes="32x32"
+          sizes="192x192"
         />
         <link
           rel="shortcut icon"
-          href="/menu/pazar.png?v=20260413"
-          type="image/png"
+          href="/favicon.ico?v=20261224"
         />
         <link
           rel="apple-touch-icon"
-          href="/menu/pazar.png?v=20260413"
+          href="/menu/pazar-192.png?v=20261224"
         />
         <meta name="google-adsense-account" content={ADSENSE_CLIENT_ID} />
-      </head>
-      <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900">
-        <Script
-          id="adsense-loader"
+        <script
+          async
           src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
-          strategy="afterInteractive"
           crossOrigin="anonymous"
         />
+      </head>
+      <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900">
         <SiteSearchProvider>
           <div className="site-app-shell flex min-h-full flex-1 flex-col">
           <Suspense fallback={null}>

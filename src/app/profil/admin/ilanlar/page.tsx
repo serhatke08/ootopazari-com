@@ -1,15 +1,17 @@
 import { redirect } from "next/navigation";
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { AdminListingsTable } from "@/components/admin/AdminListingsTable";
 import { fetchAdminListingsForGrid } from "@/lib/admin-listings";
 import { fetchAdminProfileByUserId } from "@/lib/admin-profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Admin — İlanlar",
+  description: "Oto Pazarı admin ilan listesi.",
+  path: "/profil/admin/ilanlar",
   robots: { index: false, follow: false },
-};
+});
 
 export default async function AdminListingsPage() {
   const supabase = await createSupabaseServerClient();

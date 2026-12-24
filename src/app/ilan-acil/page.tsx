@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AcilCheckoutClient } from "@/components/AcilCheckoutClient";
@@ -7,11 +7,11 @@ import { enrichListingRowsCoverImages } from "@/lib/listing-images";
 import { fetchListingsForUser } from "@/lib/listings-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Acil İlan Paketi",
   description: "Acil vitrin paketleri ve fiyatları.",
-  alternates: { canonical: "/ilan-acil" },
-};
+  path: "/ilan-acil",
+});
 
 type Props = {
   searchParams: Promise<{ listing?: string; pack?: string }>;

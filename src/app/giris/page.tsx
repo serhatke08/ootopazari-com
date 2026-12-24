@@ -1,15 +1,16 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import type { Metadata } from "next";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { MissingEnv } from "@/components/MissingEnv";
 import { LoginForm } from "@/components/LoginForm";
+import { shareMeta } from "@/lib/seo-brand";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Giriş Yap",
   description: "Hesabınıza giriş yapın.",
+  path: "/giris",
   robots: { index: false, follow: false },
-};
+});
 
 export default function GirisPage() {
   const env = tryGetSupabaseEnv();

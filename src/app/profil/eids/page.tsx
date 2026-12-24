@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { Suspense } from "react";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -7,10 +7,12 @@ import { MissingEnv } from "@/components/MissingEnv";
 import { EidsWebPanel } from "@/components/eids/EidsWebPanel";
 import { WEB_EIDS_UI_ENABLED } from "@/lib/eids-ui";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "EİDS / e-Devlet doğrulama",
+  description: "Oto Pazarı e-Devlet doğrulaması.",
+  path: "/profil/eids",
   robots: { index: false, follow: false },
-};
+});
 
 export default async function ProfilEidsPage() {
   if (!WEB_EIDS_UI_ENABLED) {

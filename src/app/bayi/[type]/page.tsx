@@ -18,7 +18,7 @@ import {
 } from "@/lib/bayi-types";
 import { normalizeDealerState } from "@/lib/bayi-application-status";
 import { getSeoHubByPath } from "@/lib/seo-hubs";
-import { SITE_OG_IMAGE } from "@/lib/seo-brand";
+import { shareMeta } from "@/lib/seo-brand";
 import { filterPublicDealerIds } from "@/lib/dealer-public";
 import { dealerTheme } from "@/lib/dealer-theme";
 import { DealerTypeLogo } from "@/components/DealerTypeLogo";
@@ -75,18 +75,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description =
     hub?.description ?? DEALER_TYPE_DESCRIPTIONS[dealerType];
 
-  return {
+  return shareMeta({
     title,
     description,
-    alternates: { canonical: path },
-    openGraph: {
-      title: `${title} | Oto Pazarı`,
-      description,
-      url: path,
-      type: "website",
-      images: [SITE_OG_IMAGE],
-    },
-  };
+    path,
+  });
 }
 
 export default async function BayiTypePage({ params, searchParams }: Props) {

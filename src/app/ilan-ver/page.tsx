@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MissingEnv } from "@/components/MissingEnv";
@@ -9,10 +9,12 @@ import { CreateListingFlow } from "@/components/ilan-ver/CreateListingFlow";
 import { expireDueListings, fetchListingQuota } from "@/lib/listing-quota";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "İlan Ver",
+  description: "Oto Pazarı'nda ücretsiz araç ilanı verin.",
+  path: "/ilan-ver",
   robots: { index: false, follow: false },
-};
+});
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

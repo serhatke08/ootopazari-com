@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { LISTING_REPORT_REASONS, type ListingReportReason } from "@/lib/listing-reports";
 import { CenteredDialog } from "@/components/CenteredDialog";
+import { publicShareUrl } from "@/lib/public-share-url";
 
 type Props = {
   listingId: string;
@@ -39,7 +40,7 @@ export function ListingShareReportActions({
   const shareListing = useCallback(async () => {
     setShareFeedback(null);
     if (typeof window === "undefined") return;
-    const url = new URL(sharePath, window.location.origin).href;
+    const url = publicShareUrl(sharePath);
     const title = `${shareTitle} — Oto Pazarı`;
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {

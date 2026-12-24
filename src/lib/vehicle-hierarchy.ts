@@ -13,6 +13,14 @@ export type EngineOptionRow = IdNameRow & {
   horsepower?: number | null;
 };
 
+export function sortHierarchyByTurkishName<T extends { name?: string | null }>(
+  rows: T[]
+): T[] {
+  return [...rows].sort((a, b) =>
+    (a.name ?? "").localeCompare(b.name ?? "", "tr", { sensitivity: "base" })
+  );
+}
+
 function hierarchyLabelKey(value: string | null | undefined): string {
   return (value ?? "")
     .trim()
@@ -184,10 +192,7 @@ export function formatListingSeriesLine(input: {
   return stripLeadingLabel(input.rawModel, input.resolvedModel);
 }
 
-/**
- * Tablodaki sırayı yansıtır: önce `sort_order`, beraberinde `created_at` (kayıt sırası),
- * kolon yoksa kademeli yedek sorgular (A–Z yok).
- */
+/** Markalar A–Z (Türkçe). Katalog `sort_order` yalnızca yedek sorguda kalır. */
 export async function fetchBrandsByCategory(
   supabase: SupabaseClient,
   categoryId: string | null
@@ -233,14 +238,14 @@ export async function fetchBrandsByCategory(
   let lastErr: { message?: string } | null = null;
   for (const run of tries) {
     const { data, error } = await run();
-    if (!error) return (data ?? []) as IdNameRow[];
+    if (!error) return sortHierarchyByTurkishName((data ?? []) as IdNameRow[]);
     lastErr = error;
   }
   console.warn("vehicle_brands:", lastErr?.message);
   return [];
 }
 
-/** Markaya göre modeller — tablo sırası: sort_order → created_at → yedekler. */
+/** Markaya göre modeller — A–Z (Türkçe). */
 export async function fetchBrandModels(
   supabase: SupabaseClient,
   brandId: string
@@ -278,7 +283,7 @@ export async function fetchBrandModels(
   let lastErr: { message?: string } | null = null;
   for (const run of tries) {
     const { data, error } = await run();
-    if (!error) return (data ?? []) as IdNameRow[];
+    if (!error) return sortHierarchyByTurkishName((data ?? []) as IdNameRow[]);
     lastErr = error;
   }
   console.warn("vehicle_brand_models:", lastErr?.message);
@@ -314,7 +319,7 @@ export async function fetchBrandModelsHierarchy(
   for (const run of parentTries) {
     const { data, error } = await run();
     if (error) continue;
-    const rows = (data ?? []) as IdNameRow[];
+    const rows = sortHierarchyByTurkishName((data ?? []) as IdNameRow[]);
     if (rows.length > 0) {
       let anyChildren = false;
       for (const row of rows.slice(0, 8)) {
@@ -377,7 +382,9 @@ export async function fetchChildBrandModels(
 
   for (const run of tries) {
     const { data, error } = await run();
-    if (!error && data) return (data ?? []) as IdNameRow[];
+    if (!error && data) {
+      return sortHierarchyByTurkishName((data ?? []) as IdNameRow[]);
+    }
   }
   return [];
 }
@@ -503,7 +510,7 @@ export async function fetchPackagesForEngine(
     .order("name", { ascending: true });
 
   if (!error && data) {
-    return (data ?? []) as IdNameRow[];
+    return sortHierarchyByTurkishName((data ?? []) as IdNameRow[]);
   }
 
   console.warn(

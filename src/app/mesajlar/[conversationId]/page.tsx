@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { ConversationsPane } from "@/components/messages/ConversationsPane";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { MissingEnv } from "@/components/MissingEnv";
@@ -41,11 +42,12 @@ export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
   const { conversationId } = await params;
-  return {
+  return shareMeta({
     title: "Sohbet",
     description: `Konuşma ${conversationId.slice(0, 8)}…`,
+    path: `/mesajlar/${encodeURIComponent(conversationId)}`,
     robots: { index: false, follow: false },
-  };
+  });
 }
 
 export default async function MesajConversationPage({ params }: Props) {

@@ -1,14 +1,15 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Sayfa Bulunamadı (404)",
   description: "Aradığınız sayfa bulunamadı.",
+  path: "/404",
   robots: {
     index: false,
     follow: false,
   },
-};
+});
 
 export default function NotFound() {
   return (

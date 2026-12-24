@@ -170,14 +170,30 @@ export type ComposeDescriptionInput = {
   isMotorcycle?: boolean;
 };
 
-/**
- * Kullanıcı açıklaması. Araç özet satırları (garanti vb.) artık açıklamaya
- * yapıştırılmaz — yapısal alanlarda / detay şemasında tutulur.
- */
+/** Açıklama + ilan detayının okuduğu araç özet satırları. */
 export function composeListingDescription(
   input: ComposeDescriptionInput
 ): string {
-  return input.userDescription.trim();
+  const lines = [input.userDescription.trim()].filter(Boolean);
+  const specs: string[] = [];
+  if (input.otherBrandNote?.trim()) {
+    specs.push(`Marka: ${input.otherBrandNote.trim()}`);
+  }
+  if (input.vehicleCondition?.trim()) {
+    specs.push(`Araç Durumu: ${input.vehicleCondition.trim()}`);
+  }
+  if (input.warranty != null) {
+    specs.push(`Servis Garantisi: ${input.warranty ? "Var" : "Yok"}`);
+  }
+  if (input.heavyDamageRecorded != null) {
+    specs.push(
+      `Ağır Hasar Kayıtlı: ${input.heavyDamageRecorded ? "Evet" : "Hayır"}`
+    );
+  }
+  if (input.plakaUyruk?.trim()) {
+    specs.push(`Plaka / Uyruk: ${input.plakaUyruk.trim()}`);
+  }
+  return [...lines, ...specs].join("\n\n");
 }
 
 /** `vehicle_model` metni: özel seri modunda yalnızca kullanıcı metni; değilse model+motor+paket. */
@@ -274,6 +290,9 @@ const LISTING_CLIENT_WRITE_KEYS = new Set([
   "has_expertise",
   "is_damaged",
   "is_tradeable",
+  "cash_only",
+  "credit_card_accepted",
+  "no_bargaining",
   "vehicle_plate",
   "expertiz_panels",
   "image_url",

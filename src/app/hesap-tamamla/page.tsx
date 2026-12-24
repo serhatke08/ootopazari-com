@@ -1,14 +1,16 @@
 import { redirect } from "next/navigation";
-import type { Metadata } from "next";
+import { shareMeta } from "@/lib/seo-brand";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MissingEnv } from "@/components/MissingEnv";
 import { CompleteProfileAfterOAuthForm } from "@/components/CompleteProfileAfterOAuthForm";
 
-export const metadata: Metadata = {
+export const metadata = shareMeta({
   title: "Hesabı Tamamla",
+  description: "Oto Pazarı hesabınızı tamamlayın.",
+  path: "/hesap-tamamla",
   robots: { index: false, follow: false },
-};
+});
 
 function isComplete(
   profileId: string | null,
