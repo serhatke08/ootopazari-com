@@ -106,6 +106,7 @@ import {
   brandLogoSrc,
   categoryIconSrc,
 } from "@/lib/brand-category-icons";
+import { fetchOwnProfile } from "@/lib/own-profile";
 
 type FlowPage =
   | "category"
@@ -627,11 +628,7 @@ export function CreateListingFlow({
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        const { data: row } = await supabase
-          .from("profiles")
-          .select("phone, eids_kullanici_kodu")
-          .eq("id", user.id)
-          .maybeSingle();
+        const { data: row } = await fetchOwnProfile(supabase);
         const p = (row as { phone?: string | null } | null)?.phone;
         if (p && !phone) setPhone(String(p).replace(/^0/, ""));
         const kod = (row as { eids_kullanici_kodu?: string | null } | null)
@@ -668,11 +665,7 @@ export function CreateListingFlow({
 
       let kodOk = false;
       if (user) {
-        const { data: row } = await supabase
-          .from("profiles")
-          .select("eids_kullanici_kodu")
-          .eq("id", user.id)
-          .maybeSingle();
+        const { data: row } = await fetchOwnProfile(supabase);
         const kod = (row as { eids_kullanici_kodu?: string | null } | null)
           ?.eids_kullanici_kodu;
         if (kod && String(kod).trim()) {

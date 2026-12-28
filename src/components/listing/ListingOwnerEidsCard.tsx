@@ -6,6 +6,7 @@ import { EidsGsmConfirm } from "@/components/eids/EidsGsmConfirm";
 import { humanizeEidsFailMessage } from "@/lib/eids-ui";
 import { toTrMobile10 } from "@/lib/listing-create";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { fetchOwnProfile } from "@/lib/own-profile";
 
 type Props = {
   listingId: string;
@@ -35,11 +36,7 @@ export function ListingOwnerEidsCard({
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) return;
-      const { data: row } = await supabase
-        .from("profiles")
-        .select("phone, eids_kullanici_kodu")
-        .eq("id", user.id)
-        .maybeSingle();
+      const { data: row } = await fetchOwnProfile(supabase);
       const kk = String(
         (row as { eids_kullanici_kodu?: string | null } | null)
           ?.eids_kullanici_kodu ?? ""

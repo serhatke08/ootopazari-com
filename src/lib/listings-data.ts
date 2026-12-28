@@ -384,6 +384,8 @@ export type ListingListParams = {
   brandOnly?: boolean;
   /** Ana sayfa genel akış: aktif acil ilanları hariç tut (Acil satırında gösterilir). */
   excludeActiveAcil?: boolean;
+  /** Öne çıkarılanlar ilk sayfaya ayrıca sabitlendiğinde sayfalı sorgudan çıkarılır. */
+  excludeActiveBoost?: boolean;
 };
 
 function applyFuelTypeFilter(q: any, fuel: string): any {
@@ -463,6 +465,21 @@ function listingIsAcilActiveRow(listing: ListingRow, now: Date): boolean {
   return until != null && until > now;
 }
 
+/**
+ * Kategori / marka / model / arama listelerinde öne çıkarma süresi devam eden
+ * ilanlar en üste sabitlenir (mobil ile aynı). Ana sayfa genel akışında değil.
+ */
+function listingListPinsActiveBoosts(
+  params: Omit<ListingListParams, "page" | "pageSize">
+): boolean {
+  return listingListPrefersAcilFirst(params) || Boolean(params.q?.trim());
+}
+
+function listingIsBoostActiveRow(listing: ListingRow, now: Date): boolean {
+  const until = parseListingDate(listing.featured_until);
+  return until != null && until > now;
+}
+
 function sortRowsByFeedAlgorithm(rows: ListingRow[]): ListingRow[] {
   return [...rows]
     .filter((row) => !listingExcludedFromPublicVitrine(row))
@@ -475,16 +492,20 @@ function sortListingFeedRows(
   now = new Date()
 ): ListingRow[] {
   const secondary = (list: ListingRow[]) => sortRowsByFeedAlgorithm(list);
-  if (!listingListPrefersAcilFirst(params)) {
+  const acilFirst = listingListPrefersAcilFirst(params);
+  const pinBoosts = listingListPinsActiveBoosts(params);
+  if (!acilFirst && !pinBoosts) {
     return secondary(rows);
   }
+  const boosted: ListingRow[] = [];
   const acil: ListingRow[] = [];
   const rest: ListingRow[] = [];
   for (const row of rows) {
-    if (listingIsAcilActiveRow(row, now)) acil.push(row);
+    if (pinBoosts && listingIsBoostActiveRow(row, now)) boosted.push(row);
+    else if (acilFirst && listingIsAcilActiveRow(row, now)) acil.push(row);
     else rest.push(row);
   }
-  return [...secondary(acil), ...secondary(rest)];
+  return [...secondary(boosted), ...secondary(acil), ...secondary(rest)];
 }
 
 /** Pulse sıralaması için tüm onaylı ilanları belleğe almak gerekir mi? */
@@ -614,6 +635,10 @@ function applyListingListFilters(
     const nowIso = new Date().toISOString();
     const quoted = `"${nowIso}"`;
     query = query.or(`acil_until.is.null,acil_until.lte.${quoted}`);
+  }
+  if (params.excludeActiveBoost) {
+    const quoted = `"${new Date().toISOString()}"`;
+    query = query.or(`featured_until.is.null,featured_until.lte.${quoted}`);
   }
   return query;
 }
@@ -913,6 +938,7 @@ async function fetchListingsPageFast(
   const customSort = Boolean(
     filterParams.sort && filterParams.sort !== "newest"
   );
+  const pinBoosts = !customSort && listingListPinsActiveBoosts(filterParams);
 
   const runPage = async () => {
     // Toplam: acil hariç tutma uygulanmaz (aktif ilan sayısı doğru kalsın).
@@ -928,18 +954,46 @@ async function fetchListingsPageFast(
     let dataQ = applyApprovedLiveFilter(
       supabase.from("listings").select(LISTING_SELECT)
     );
-    dataQ = applyListingListFilters(dataQ, filterParams);
+    dataQ = applyListingListFilters(dataQ, {
+      ...filterParams,
+      excludeActiveBoost: pinBoosts,
+    });
     dataQ = applyListingOrder(dataQ, filterParams.sort);
 
-    return Promise.all([countQ, dataQ.range(start, end)]);
+    const pinnedQ =
+      pinBoosts && page === 1
+        ? applyListingListFilters(
+            applyApprovedLiveFilter(
+              supabase.from("listings").select(LISTING_SELECT)
+            ),
+            filterParams
+          )
+            .gt("featured_until", new Date().toISOString())
+            .order("featured_until", { ascending: false, nullsFirst: false })
+            .limit(50)
+        : Promise.resolve({ data: [], error: null });
+
+    return Promise.all([countQ, dataQ.range(start, end), pinnedQ]);
   };
 
-  let [{ count, error: countErr }, { data, error: dataErr }] = await runPage();
+  let [
+    { count, error: countErr },
+    { data, error: dataErr },
+    { data: pinnedData, error: pinnedErr },
+  ] = await runPage();
   if (
     (countErr && noteApprovedLiveFilterError(countErr.message)) ||
-    (dataErr && noteApprovedLiveFilterError(dataErr.message))
+    (dataErr && noteApprovedLiveFilterError(dataErr.message)) ||
+    (pinnedErr && noteApprovedLiveFilterError(pinnedErr.message))
   ) {
-    [{ count, error: countErr }, { data, error: dataErr }] = await runPage();
+    [
+      { count, error: countErr },
+      { data, error: dataErr },
+      { data: pinnedData, error: pinnedErr },
+    ] = await runPage();
+  }
+  if (pinnedErr) {
+    console.warn("fetchListingsPageFast pinned:", pinnedErr.message);
   }
 
   if (countErr) {
@@ -954,8 +1008,11 @@ async function fetchListingsPageFast(
     start,
     end,
   });
+  const pinned = (pinnedErr ? [] : (pinnedData ?? [])) as unknown as ListingRow[];
   const merged = mergeListingRowsById(raw, galeriRows);
-  const rows = customSort ? merged : sortListingFeedRows(merged, params);
+  const rows = customSort
+    ? merged
+    : sortListingFeedRows(mergeListingRowsById(pinned, merged), params);
   return {
     rows,
     total: Math.max(count ?? 0, merged.length),

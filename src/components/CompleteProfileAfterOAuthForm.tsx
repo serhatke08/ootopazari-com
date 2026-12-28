@@ -8,6 +8,7 @@ import {
   stampSignupClientIfMissing,
   WEB_CLIENT_CHANNEL,
 } from "@/lib/client-analytics";
+import { saveOwnProfile } from "@/lib/own-profile";
 
 type Props = {
   initialFirstName: string;
@@ -132,9 +133,7 @@ export function CompleteProfileAfterOAuthForm({
         payload.signup_client = WEB_CLIENT_CHANNEL;
       }
 
-      const { error: upErr } = await supabase
-        .from("profiles")
-        .upsert({ id: user.id, ...payload }, { onConflict: "id" });
+      const { error: upErr } = await saveOwnProfile(supabase, user.id, payload);
       if (upErr) {
         setError(upErr.message || "Profil kaydedilemedi.");
         return;

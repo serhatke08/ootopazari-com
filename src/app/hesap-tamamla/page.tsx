@@ -4,6 +4,7 @@ import { tryGetSupabaseEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MissingEnv } from "@/components/MissingEnv";
 import { CompleteProfileAfterOAuthForm } from "@/components/CompleteProfileAfterOAuthForm";
+import { fetchOwnProfile } from "@/lib/own-profile";
 
 export const metadata = shareMeta({
   title: "Hesabı Tamamla",
@@ -67,11 +68,7 @@ export default async function HesapTamamlaPage({
   const metaPhone =
     m && typeof m.phone === "string" ? m.phone.trim() || null : null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id,full_name,username,phone,country_id")
-    .eq("id", user.id)
-    .maybeSingle();
+  const { data: profile } = await fetchOwnProfile(supabase);
 
   const profileId =
     profile && typeof profile.id === "string" ? profile.id : null;

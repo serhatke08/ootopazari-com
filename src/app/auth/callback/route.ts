@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { tryGetSupabaseEnv } from "@/lib/env";
 import { safeNextPath } from "@/lib/oauth-redirect";
 import { stampSignupClientIfMissing } from "@/lib/client-analytics";
+import { fetchOwnProfile } from "@/lib/own-profile";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -77,11 +78,7 @@ export async function GET(request: NextRequest) {
   if (user) {
     await stampSignupClientIfMissing(supabase);
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id,full_name,phone,username,country_id")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data: profile } = await fetchOwnProfile(supabase);
 
     const profileFull =
       profile && typeof profile.full_name === "string"

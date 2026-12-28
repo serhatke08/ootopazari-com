@@ -8,6 +8,7 @@ import { DealerStockCreateForm } from "@/components/bayi/DealerStockCreateForm";
 import { CreateListingFlow } from "@/components/ilan-ver/CreateListingFlow";
 import { expireDueListings, fetchListingQuota } from "@/lib/listing-quota";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { fetchOwnProfile } from "@/lib/own-profile";
 
 export const metadata = shareMeta({
   title: "İlan Ver",
@@ -48,11 +49,7 @@ export default async function IlanVerPage({ searchParams }: PageProps) {
   const [categories, cities, profileRes, quota] = await Promise.all([
     fetchCategories(supabase),
     fetchCities(supabase),
-    supabase
-      .from("profiles")
-      .select("id,full_name,username,phone,country_id")
-      .eq("id", user.id)
-      .maybeSingle(),
+    fetchOwnProfile(supabase),
     fetchListingQuota(quotaClient, user.id),
   ]);
 

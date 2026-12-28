@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MissingEnv } from "@/components/MissingEnv";
 import { EidsWebPanel } from "@/components/eids/EidsWebPanel";
 import { WEB_EIDS_UI_ENABLED } from "@/lib/eids-ui";
+import { fetchOwnProfile } from "@/lib/own-profile";
 
 export const metadata = shareMeta({
   title: "EİDS / e-Devlet doğrulama",
@@ -36,13 +37,7 @@ export default async function ProfilEidsPage() {
     redirect(`/giris?next=${encodeURIComponent("/profil/eids")}`);
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select(
-      "id, phone, eids_kullanici_kodu, eids_ad, eids_soyad, eids_verified_at"
-    )
-    .eq("id", user.id)
-    .maybeSingle();
+  const { data: profile } = await fetchOwnProfile(supabase);
 
   const phone =
     (profile as { phone?: string | null } | null)?.phone?.toString() ?? "";

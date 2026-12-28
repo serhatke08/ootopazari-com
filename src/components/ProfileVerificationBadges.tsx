@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { CenteredDialog } from "@/components/CenteredDialog";
 import { WEB_EIDS_UI_ENABLED } from "@/lib/eids-ui";
+import { fetchOwnProfile } from "@/lib/own-profile";
 
 type Props = {
   emailVerified?: boolean;
@@ -71,11 +72,7 @@ export function ProfileVerificationBadges({
         let nextPhone = phoneProp ?? null;
         let nextPhoneOk = Boolean(phoneOkProp);
         let nextEids = Boolean(eidsOkProp);
-        const { data: row } = await supabase
-          .from("profiles")
-          .select("phone, eids_kullanici_kodu")
-          .eq("id", user.id)
-          .maybeSingle();
+        const { data: row } = await fetchOwnProfile(supabase);
         const p = (row as { phone?: string | null } | null)?.phone?.trim();
         if (p) {
           nextPhone = p;

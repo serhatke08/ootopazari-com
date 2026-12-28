@@ -18,6 +18,7 @@ import {
   resolveUsernameCandidate,
   sanitizeUsernameCandidate,
 } from "@/lib/profile-username";
+import { fetchOwnProfile } from "@/lib/own-profile";
 
 function readNamesAndAvatar(user: User): {
   firstName: string | null;
@@ -68,11 +69,7 @@ export async function ProfilLayoutBody({
         : Promise.resolve([]),
       user.id ? fetchListingQuota(quotaClient, user.id) : Promise.resolve(null),
       user.id
-        ? supabase
-            .from("profiles")
-            .select("phone, eids_kullanici_kodu, username, full_name, avatar_url")
-            .eq("id", user.id)
-            .maybeSingle()
+        ? fetchOwnProfile(supabase)
         : Promise.resolve({ data: null, error: null }),
     ]);
 
