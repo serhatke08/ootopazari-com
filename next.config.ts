@@ -54,6 +54,14 @@ const nextConfig: NextConfig = {
       })),
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: "/hizmet-sartlari",
+        destination: "/hizmet-sartlari.html",
+      },
+    ];
+  },
 };
 
 export default nextConfig;

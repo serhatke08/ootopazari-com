@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hizmet Şartları | Oto Pazarı</title>
+  <meta name="description" content="Oto Pazarı mobil uygulaması ve web platformu hizmet şartları. İlan pazaryeri, öne çıkarma paketleri, EİDS ve dijital hizmet koşulları.">
+  <meta name="robots" content="index, follow">
+  <style>
+    :root {
+      --ink: #111111;
+      --muted: #3a3a3a;
+      --paper: #fffdf6;
+      --yellow: #ffc400;
+      --line: #111111;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 16.5px;
+      line-height: 1.65;
+    }
+    a { color: #111; }
+    a:hover { background: var(--yellow); }
+    header.top {
+      background: #0a0a0a;
+      color: #fff;
+      border-bottom: 6px solid var(--yellow);
+    }
+    header.top .wrap, main, footer {
+      width: min(760px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+    header.top .wrap { padding: 28px 0 24px; }
+    .brand {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      font-weight: 800;
+    }
+    h1 {
+      margin: 8px 0 0;
+      font-size: clamp(1.7rem, 4vw, 2.35rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    .updated {
+      margin: 10px 0 0;
+      color: #f3f3f3;
+      font-size: 0.95rem;
+    }
+    main { padding: 28px 0 48px; }
+    nav.toc {
+      border: 2px solid var(--line);
+      background: #fff;
+      padding: 16px 18px 8px;
+      margin: 0 0 28px;
+    }
+    nav.toc h2 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    nav.toc ol { margin: 0; padding-left: 1.2rem; }
+    nav.toc li { margin: 0 0 6px; }
+    h2 {
+      margin: 2rem 0 0.6rem;
+      font-size: 1.25rem;
+      line-height: 1.3;
+      border-left: 8px solid var(--yellow);
+      padding-left: 10px;
+    }
+    h3 { margin: 1.2rem 0 0.35rem; font-size: 1.05rem; }
+    p, li { color: var(--ink); }
+    ul, ol.content { padding-left: 1.2rem; }
+    .card {
+      border: 2px solid var(--line);
+      background: #fff;
+      padding: 14px 16px;
+      margin: 12px 0;
+    }
+    dl { margin: 0; }
+    dt { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+    dt:first-child { margin-top: 0; }
+    dd { margin: 2px 0 0; font-weight: 650; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      margin: 12px 0 4px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #111;
+      text-align: left;
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+    th { background: var(--yellow); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+    footer {
+      border-top: 6px solid var(--yellow);
+      background: #0a0a0a;
+      color: #fff;
+      padding: 22px 0 28px;
+    }
+    footer a { color: var(--yellow); }
+    footer p { margin: 0 0 8px; color: #fff; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="brand">Oto Pazarı</p>
+      <h1>Hizmet Şartları</h1>
+      <p class="updated">Son güncelleme: 2 Ocak 2027</p>
+    </div>
+  </header>
+
+  <main>
+    <p>
+      Bu şartlar, Oto Pazarı iOS uygulaması, Android uygulaması ve
+      <a href="https://xn--otopazar-0kb.com/">otopazarı.com</a>
+      web platformunu kullanırken geçerlidir. Uygulamayı indirerek, hesap açarak,
+      ilan yayınlayarak veya ücretli dijital hizmet satın alarak bu metni kabul
+      etmiş olursunuz.
+    </p>
+
+    <nav class="toc" aria-label="İçindekiler">
+      <h2>İçindekiler</h2>
+      <ol>
+        <li><a href="#taraf">Taraflar ve tacir sıfatı</a></li>
+        <li><a href="#hizmet">Hizmetin konusu</a></li>
+        <li><a href="#hesap">Hesap</a></li>
+        <li><a href="#ilan">İlan doğruluğu</a></li>
+        <li><a href="#eids">EİDS</a></li>
+        <li><a href="#boost">Öne çıkarma paketleri</a></li>
+        <li><a href="#odeme">Ödeme</a></li>
+        <li><a href="#cayma">Cayma ve iade</a></li>
+        <li><a href="#yasak">Yasaklı kullanım ve askıya alma</a></li>
+        <li><a href="#fikri">Fikri mülkiyet</a></li>
+        <li><a href="#sorumluluk">Sorumluluk sınırı</a></li>
+        <li><a href="#hukuk">Uygulanacak hukuk</a></li>
+        <li><a href="#iletisim">İletişim</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="taraf">1. Taraflar ve tacir sıfatı</h2>
+    <p>
+      Platformu işleten satıcı tacir sıfatıyla hareket eder. Araç ilanındaki
+      satıcı ile alıcı arasındaki araç satışı bu sözleşmenin konusu değildir;
+      Oto Pazarı o satışın tarafı değildir.
+    </p>
+    <div class="card">
+      <dl>
+        <dt>Ticari unvan</dt>
+        <dd>Oto Pazarı</dd>
+        <dt>Faaliyet</dt>
+        <dd>Araç ilan pazaryeri — iOS, Android ve web</dd>
+        <dt>Web</dt>
+        <dd><a href="https://xn--otopazar-0kb.com/">https://otopazarı.com</a></dd>
+        <dt>E-posta</dt>
+        <dd><a href="mailto:skeklik098@gmail.com">skeklik098@gmail.com</a></dd>
+        <dt>Fatura kimliği</dt>
+        <dd>Adres, vergi dairesi, vergi numarası ve MERSİS numarası, ilgili ödeme kanalının fatura ve mesafeli satış belgesinde yer alır. Bu sayfada kamuya açık iletişim bilgileri gösterilir.</dd>
+      </dl>
+    </div>
+
+    <h2 id="hizmet">2. Hizmetin konusu</h2>
+    <p>Oto Pazarı şunları sunar:</p>
+    <ul>
+      <li>İkinci el araç, sıfır araç, kiralık araç ve yedek parça ilanlarının yayınlanması ve aranması</li>
+      <li>Alıcı ile ilan sahibi arasında mesajlaşma</li>
+      <li>Galeri, ekspertiz, kiralama ve parçacı bayi görünürlüğü</li>
+      <li>Tek seferlik dijital öne çıkarma (boost) paketleri</li>
+    </ul>
+    <p>Fiziksel mal satışı, kargo veya araç teslimi yapılmaz.</p>
+
+    <h2 id="hesap">3. Hesap</h2>
+    <p>
+      Bazı işlemler için hesap gerekir. Hesap bilgilerinin doğru olması ve
+      hesabın üçüncü kişilerle paylaşılmaması kullanıcının sorumluluğundadır.
+      18 yaşından küçükler ücretli hizmet satın alamaz.
+    </p>
+
+    <h2 id="ilan">4. İlan doğruluğu</h2>
+    <p>
+      İlan metni, fiyat, kilometre, model yılı, hasar, ekspertiz, fotoğraf ve
+      sahiplik bilgisi ilanı yayınlayan kişiye aittir. Oto Pazarı bu bilgileri
+      kullanıcı beyanı olarak yayınlar ve her ilanı önceden doğrulamaz.
+    </p>
+    <ul>
+      <li>Yanıltıcı, sahte veya başkasına ait ilan verilemez.</li>
+      <li>Satışa yetkili olunmayan araç ilanı yayınlanamaz.</li>
+      <li>Stokta olmayan veya satılmış araç, güncelmiş gibi tutulamaz.</li>
+      <li>Hukuka aykırı, hakaret içeren veya üçüncü kişi haklarını ihlal eden içerik kaldırılarak hesap sınırlandırılabilir.</li>
+    </ul>
+    <p>
+      Araç alımından önce alıcı, aracı yerinde görmek, gerekli görmesi halinde
+      ekspertiz yaptırmak ve satıcıyla koşulları netleştirmekle yükümlüdür.
+    </p>
+
+    <h2 id="eids">5. EİDS</h2>
+    <p>
+      Ticaret Bakanlığı Elektronik İlan Doğrulama Sistemi (EİDS) kapsamında,
+      mevzuatın zorunlu tuttuğu araç ilanlarında kimlik ve yetki doğrulaması
+      istenebilir. Doğrulama e-Devlet veya Bakanlık sistemleri üzerinden yürür.
+      Doğrulama tamamlanmadan ilan yayına alınmayabilir veya yayından
+      kaldırılabilir. EİDS kaydının güncel ve doğru tutulması ilan sahibine aittir.
+    </p>
+
+    <h2 id="boost">6. Öne çıkarma paketleri</h2>
+    <p>
+      Öne çıkarma, seçilen ilanın platform içindeki görünürlüğünü satın alınan
+      süre boyunca artıran tek seferlik dijital hizmettir. Araç satışı garantisi
+      vermez. Paket, ödeme onayından sonra seçilen ilana tanımlanır. Süre,
+      satın alma ekranında yazan gün sayısıdır; her gün için görünürlük penceresi
+      24 saattir.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Ürün kodu</th>
+          <th>Hizmet</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>feature_boost_one_time</code></td>
+          <td>1 gün öne çıkarma</td>
+        </tr>
+        <tr>
+          <td><code>feature_boost_3d_24h</code></td>
+          <td>3 gün öne çıkarma</td>
+        </tr>
+        <tr>
+          <td><code>feature_boost_7d_24h</code></td>
+          <td>7 gün öne çıkarma</td>
+        </tr>
+        <tr>
+          <td><code>feature_boost_10d_24h</code></td>
+          <td>10 gün öne çıkarma</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Satın alma ekranında gösterilen diğer süreler de aynı kurallara tabidir.
+      Fiyat, vergi ve para birimi ödeme anındaki mağaza veya ödeme sayfasında
+      belirtilir. İlan askıya alınır, silinir veya yayından kalkarsa kalan süre
+      için otomatik uzatma yapılmaz.
+    </p>
+
+    <h2 id="odeme">7. Ödeme</h2>
+    <h3>Google Play</h3>
+    <p>
+      Android uygulamasındaki uygulama içi satın almalar Google Play üzerinden
+      tahsil edilir. Fatura ve ödeme kaydı Google hesabına işler. Kart bilgisi
+      Oto Pazarı sistemlerinde saklanmaz.
+    </p>
+    <h3>Web ve sanal POS</h3>
+    <p>
+      Web’de ve uygun akışlarda ödeme PayTR sanal POS ile alınır. Fiyatlar Türk
+      lirasıdır ve satın alma ekranında KDV dahil gösterilir. Kart bilgisi
+      satıcı sunucularında tutulmaz.
+    </p>
+
+    <h2 id="cayma">8. Cayma ve iade</h2>
+    <p>
+      Öne çıkarma paketleri, elektronik ortamda anında ifa edilen dijital
+      hizmettir. 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca,
+      ifasına tüketicinin onayıyla başlanan dijital içerik ve anında ifa edilen
+      hizmetlerde cayma hakkı kullanılamayabilir. Ödeme onayı ile hizmet ilgili
+      ilana tanımlanmaya başlar.
+    </p>
+    <ul>
+      <li>Google Play satın alımlarında iade talebi, Google Play iade kuralları üzerinden Google’a yapılır. Google’ın kararı bağlayıcıdır.</li>
+      <li>PayTR ile alınan ödemede hizmet teknik nedenle hiç tanımlanmadıysa, talep <a href="mailto:skeklik098@gmail.com">skeklik098@gmail.com</a> adresine iletilir.</li>
+      <li>Hizmet tanımlandıktan sonra kullanılmayan günler için kısmi iade zorunlu değildir.</li>
+      <li>Zorunlu tüketici hakları bu maddeyle ortadan kalkmaz.</li>
+    </ul>
+    <p>
+      Ayrıntı:
+      <a href="https://xn--otopazar-0kb.com/iade-iptal-politikasi">İade ve İptal Politikası</a>
+      ve
+      <a href="https://xn--otopazar-0kb.com/mesafeli-satis-sozlesmesi">Mesafeli Satış Sözleşmesi</a>.
+    </p>
+
+    <h2 id="yasak">9. Yasaklı kullanım ve askıya alma</h2>
+    <p>Aşağıdaki hallerde ilan kaldırılabilir, hesap askıya alınabilir veya kapatılabilir:</p>
+    <ul>
+      <li>Sahte ilan, dolandırıcılık, spam veya yanıltıcı fiyat</li>
+      <li>Başkasına ait fotoğraf, metin veya kimlik bilgisi kullanımı</li>
+      <li>EİDS veya kimlik doğrulamasının hatalı ya da başkası adına yapılması</li>
+      <li>Sisteme yetkisiz erişim, bot ile yükleme veya hizmeti aksatma</li>
+      <li>Hakaret, tehdit veya hukuka aykırı içerik</li>
+      <li>Ücretli hizmetin kötüye kullanılması veya ödeme itirazının haksız kullanımı</li>
+    </ul>
+    <p>
+      Askıya alma öncesi bildirim, dolandırıcılık veya güvenlik riski varsa
+      yapılmadan da uygulanabilir. Kullanıcı, destek e-postası ile itiraz edebilir.
+    </p>
+
+    <h2 id="fikri">10. Fikri mülkiyet</h2>
+    <p>
+      Oto Pazarı adı, arayüz, logo ve yazılım Oto Pazarı’na aittir. İlan sahibi,
+      yüklediği metin ve görseller için gerekli haklara sahip olduğunu kabul eder
+      ve bu içeriklerin platformda, uygulamada ve tanıtımda gösterilmesi için
+      dünya çapında, süresiz, bedelsiz ve devredilebilir bir lisans verir.
+      Lisans, ilan yayından kalkınca yeni tanıtımlarda kullanılmaması için
+      geri alınabilir; daha önce oluşan yasal kopyalar ve yedekler bu kapsam dışındadır.
+    </p>
+    <p>
+      Hak ihlali bildirimi, ihlal edilen eserin ve ilanın adresiyle birlikte
+      <a href="mailto:skeklik098@gmail.com">skeklik098@gmail.com</a>
+      adresine gönderilir.
+    </p>
+
+    <h2 id="sorumluluk">11. Sorumluluk sınırı</h2>
+    <ul>
+      <li>Oto Pazarı, ilan sahibi ile alıcı arasındaki araç sözleşmesinin tarafı değildir.</li>
+      <li>Araç ayıbı, kilometre, hasar, ödeme ve teslimden doğan zararlardan ilan sahibi ve alıcı sorumludur.</li>
+      <li>Platformun kesintisiz veya hatasız çalışacağı taahhüt edilmez.</li>
+      <li>Yürürlükteki hukukun izin verdiği ölçüde, Oto Pazarı’nın ücretli dijital hizmetten doğan sorumluluğu, ilgili kullanıcıya son 12 ayda o hizmet için tahsil edilen bedelle sınırlıdır.</li>
+      <li>Kasıt, ağır kusur ve kanunun emredici olarak sınırlamayı yasakladığı haller bu sınırın dışındadır.</li>
+    </ul>
+
+    <h2 id="hukuk">12. Uygulanacak hukuk</h2>
+    <p>
+      Bu şartlar Türkiye Cumhuriyeti hukukuna tabidir. Tüketici işlemlerinde
+      tüketicinin yerleşim yerindeki tüketici hakem heyetleri ve tüketici
+      mahkemeleri yetkilidir. Tacirler arasındaki uyuşmazlıklarda İstanbul
+      mahkemeleri ve icra daireleri yetkilidir.
+    </p>
+    <p>
+      Şartlar güncellenebilir. Yeni metin bu sayfada yayınlandığı anda yürürlüğe
+      girer. Ücretli hizmet satın alımından önce güncel metin geçerlidir.
+    </p>
+
+    <h2 id="iletisim">13. İletişim</h2>
+    <div class="card">
+      <dl>
+        <dt>Destek</dt>
+        <dd><a href="mailto:skeklik098@gmail.com">skeklik098@gmail.com</a></dd>
+        <dt>İletişim sayfası</dt>
+        <dd><a href="https://xn--otopazar-0kb.com/iletisim">otopazarı.com/iletisim</a></dd>
+        <dt>Gizlilik politikası</dt>
+        <dd><a href="https://xn--otopazar-0kb.com/gizlilik-politikasi">otopazarı.com/gizlilik-politikasi</a></dd>
+      </dl>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2027 Oto Pazarı</p>
+    <div class="links">
+      <a href="https://xn--otopazar-0kb.com/gizlilik-politikasi">Gizlilik Politikası</a>
+      <a href="https://xn--otopazar-0kb.com/iletisim">İletişim</a>
+    </div>
+  </footer>
+</body>
+</html>
